@@ -81,7 +81,7 @@
     const target = W - 2 * (MOBILE() ? 6 : 14);
     const fs = 100 * target / w100;
     nameEl.style.setProperty('--mh', fs.toFixed(2) + 'px');
-    if (MOBILE()) { heroSays('hero-layout'); return; }
+    if (MOBILE()) { hero.classList.remove('is-roll-stacked'); heroSays('hero-layout'); return; }
     // baseline: line box is .8em tall; Archivo's baseline sits ~.73em from the top of that box at line-height .8
     const nb = nameEl.getBoundingClientRect();
     const { asc } = capRatio();
@@ -90,6 +90,8 @@
     let fh = (H - capBottom) / (1 - .22);
     fh = Math.max(H * .55, Math.min(fh, H * .92));
     hero.style.setProperty('--fh', fh.toFixed(1) + 'px');
+    // "always rolling" runs ~70% of a photo-width out to the left; where that space is missing, stack it (the phone layout)
+    hero.classList.toggle('is-roll-stacked', W / 2 - fh * .2168 < fh * .4335 * .74);
     hero.style.setProperty('--capb', capBottom.toFixed(1) + 'px');
     fitColumns();
     heroSays('hero-layout');
@@ -149,18 +151,7 @@
   const hl = $('.hl');
 
   /* ---------- FOCUS list ---------- */
-  const focusItems = $$('#focusList li'), lens = $('#lensVal');
-  (function dial() {
-    const side = $('.focus__side'); if (!side) return;
-    const marks = ['0.5', '0.7', '1', '1.5', '2', '3', '5', '10', '∞'];
-    let g = '';
-    for (let i = 0; i < 72; i++) { const a = i * 5, lg = i % 8 === 0; g += `<line class="${lg ? 'lg' : ''}" x1="150" y1="${lg ? 8 : 14}" x2="150" y2="26" transform="rotate(${a} 150 150)"/>`; }
-    marks.forEach((t, i) => { const a = i * 40; g += `<text x="150" y="48" text-anchor="middle" transform="rotate(${a} 150 150)">${t}</text>`; });
-    const el = d.createElement('div'); el.className = 'dial'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="146" fill="none" stroke="currentColor" stroke-opacity=".18"/><circle cx="150" cy="150" r="96" fill="none" stroke="currentColor" stroke-opacity=".12"/><g class="dial__ring">${g}</g><path class="dial__idx" d="M150 -6 l7 12 h-14z"/><circle cx="150" cy="150" r="5" class="dial__idx"/></svg>`;
-    side.append(el);
-  })();
-  const dialRing = $('.dial__ring');
+  const focusItems = $$('#focusList li');
 
   /* ---------- MAIL: a puffy envelope that lives in the corner ----------
      It flies in once you start scrolling and lands with a squash. Every so often it takes a lap and leaves a trail of
@@ -402,8 +393,6 @@
         if (dist < best) { best = dist; bi = i; }
       });
       focusItems.forEach((li, i) => li.classList.toggle('is-sharp', i === bi && best < .25));
-      lens.textContent = (0.8 + bi * 0.55).toFixed(1) + 'm';
-      if (dialRing) dialRing.style.setProperty('--rot', (-bi * 40) + 'deg');
     }
     navState();
   }
@@ -430,20 +419,40 @@
   function takesMotion() {
     const pin = $('#takesPin'), cards = $$('.take'), notes = $$('.note--take'), title = $('.takes__title');
     const reveal = () => { notes.forEach(n => n.classList.add('is-drawn')); };
-    if (RM || !hasGSAP || MOBILE()) {
-      if (!RM && hasGSAP) cards.forEach(c => gsap.from(c, { y: 80, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 85%', onEnter: () => c.querySelector('.note--take').classList.add('is-drawn') } }));
-      else reveal();
-      return;
-    }
-    pin.classList.add('has-deal');
-    const visible = cards.filter(c => getComputedStyle(c).display !== 'none');
-    const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: '+=' + (visible.length * 70) + '%', pin: true, scrub: .6, anticipatePin: 1,
-      onUpdate: st => visible.forEach((c, i) => c.querySelector('.note--take').classList.toggle('is-drawn', st.progress > (i + .8) / (visible.length + .3))) } });
-    tl.to(title, { scale: .9, opacity: .32, duration: visible.length, ease: 'none' }, 0);
-    visible.forEach((c, i) => {
-      tl.from(c, { yPercent: 150, rotate: (i % 2 ? 14 : -12), x: (i - 1) * 60, duration: 1, ease: 'power3.out' }, i);
+    if (RM || !hasGSAP) { reveal(); return; }
+    // wide screens: the prints are dealt across the title. Up to 1100px: dealt into one deck in the middle, each
+    // new print landing on the last. Too short for a whole print (landscape phones): the plain list, cards fade up.
+    const deal = deck => {
+      pin.classList.add('has-deal'); pin.classList.toggle('is-deck', deck);
+      const visible = cards.filter(c => getComputedStyle(c).display !== 'none');
+      // the deck shrinks as one so the tallest print fits between the nav and the hint, with the title showing round it
+      const fit = () => {
+        if (!deck) return;
+        visible.forEach(c => { c.style.scale = ''; });
+        const nav = parseFloat(getComputedStyle(html).getPropertyValue('--navh')) || 60;
+        // on a phone the title sits up top and the deck may only cover its lower part, so the headline still reads
+        const room = matchMedia('(max-width: 760px)').matches
+          ? innerHeight - 78 - Math.max(nav + 12, title.offsetTop + title.offsetHeight * .6)
+          : innerHeight - nav - 110;
+        const s = Math.min(1, room / Math.max(...visible.map(c => c.offsetHeight)));
+        visible.forEach(c => { c.style.scale = s.toFixed(3); });
+      };
+      fit(); ScrollTrigger.addEventListener('refreshInit', fit);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: '+=' + (visible.length * 70) + '%', pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+        onUpdate: st => visible.forEach((c, i) => c.querySelector('.note--take').classList.toggle('is-drawn', st.progress > (i + .8) / (visible.length + .3))) } });
+      tl.to(title, { scale: .9, opacity: .32, duration: visible.length, ease: 'none' }, 0);
+      visible.forEach((c, i) => tl.from(c, deck
+        ? { y: () => innerHeight, rotate: i % 2 ? 9 : -8, duration: 1, ease: 'power3.out' }
+        : { yPercent: 150, rotate: (i % 2 ? 14 : -12), x: (i - 1) * 60, duration: 1, ease: 'power3.out' }, i));
+      tl.to({}, { duration: .3 });
+      return () => { ScrollTrigger.removeEventListener('refreshInit', fit); visible.forEach(c => { c.style.scale = ''; }); pin.classList.remove('has-deal', 'is-deck'); };
+    };
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1101px)', () => deal(false));
+    mm.add('(max-width: 1100px) and (min-height: 560px)', () => deal(true));
+    mm.add('(max-width: 1100px) and (max-height: 559.98px)', () => {
+      cards.forEach(c => gsap.from(c, { y: 80, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 85%', onEnter: () => c.querySelector('.note--take').classList.add('is-drawn') } }));
     });
-    tl.to({}, { duration: .3 });
   }
 
   /* SyncSpace status flips between offline and synced */

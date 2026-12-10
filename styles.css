@@ -207,8 +207,17 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 4px; padding
   /* a printed cut-out laid on the paper: the border is in the file, the lift is here */
   filter: var(--img-filter) blur(var(--b, 0px)) drop-shadow(10px 16px 14px rgb(70 30 18 / .2)) drop-shadow(2px 3px 2px rgb(70 30 18 / .14)); }
 .mark--ring { left: 24%; top: 26.5%; width: 33%; height: 22%; }
-.mark--arrow { right: 77%; top: 25%; width: 36%; height: 13%; transform: scaleY(-1) rotate(4deg); }
-.note--rolling { right: 97%; top: 22.5%; transform: rotate(-7deg); }
+/* "always rolling" is laid out in units of the photo width (cqw), so the note and the arrow scale with the photo
+   at every screen ratio and the arrow tip always lands on the ring around the phone (ring edge = 26.6cqw, 87cqw) */
+.hero__fig { container-type: inline-size; }
+.mark--arrow { left: -6cqw; top: 76cqw; width: 32cqw; height: 26cqw; }
+.mark--arrow-sm { display: none; }
+.note--rolling { right: 100cqw; top: 102cqw; font-size: clamp(20px, 13.5cqw, 54px); transform: rotate(-7deg); }
+/* not enough paper to the left of the photo (tall tablets, narrow windows): stacked, under the ring
+   ("I create." holds the paper above it there), the short arrow flipped to curl up into the ring */
+.is-roll-stacked .mark--arrow { display: none; }
+.is-roll-stacked .mark--arrow-sm { display: block; left: -6cqw; top: 81.6cqw; width: 30cqw; height: 22cqw; transform: scaleY(-1); }
+.is-roll-stacked .note--rolling { right: auto; left: -15cqw; top: 105cqw; font-size: clamp(20px, 11.5cqw, 48px); line-height: .82; white-space: normal; width: 6ch; transform: rotate(-8deg); }
 
 .hero__left, .hero__right { position: absolute; z-index: 5; top: calc(var(--capb, 44svh) + 4.5svh); bottom: 4svh; display: flex; flex-direction: column; }
 .hero__left { left: var(--pad); width: min(32vw, 470px); }
@@ -245,14 +254,12 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 4px; padding
 .focus__side { position: sticky; top: calc(var(--navh) + 6vh); align-self: start; display: grid; gap: 22px; max-width: 380px; }
 .focus__title { font: 900 clamp(40px, 4.4vw, 72px)/.9 var(--f-display); font-variation-settings: "wdth" calc(var(--stretch) * .8); text-transform: uppercase; letter-spacing: -.01em; }
 .focus__side p { color: var(--ink-2); }
-.focus__lens { color: var(--ink); display: flex; gap: 10px; align-items: center; }
-.dial { width: min(100%, 300px); aspect-ratio: 1; margin-top: 8px; }
-.dial svg { width: 100%; height: 100%; overflow: visible; }
-.dial__ring { transform-origin: 150px 150px; transform: rotate(var(--rot, 0deg)); transition: transform .5s var(--ease-out); }
-.dial text { font: 500 13px var(--f-mono); fill: var(--ink-2); }
-.dial line { stroke: var(--ink-2); stroke-width: 1.2; }
-.dial line.lg { stroke: var(--ink); stroke-width: 2; }
-.dial__idx { fill: var(--red); }
+/* under each thing I make: where on this page you can see it */
+.focus__see { display: block; width: fit-content; margin: .45em 0 .7em; font: 500 clamp(13px, 1.05vw, 16px)/1.35 var(--f-mono); letter-spacing: .01em; text-transform: none; color: var(--ink-2); text-decoration: none; }
+a.focus__see::after { content: " \2193"; }
+a.focus__see[href^="http"]::after { content: " \2197"; }
+@media (hover: hover) { a.focus__see:hover { color: var(--red); text-decoration: underline; } }
+.focus__list li.is-sharp .focus__see { color: var(--ink); }
 .focus__list li {
   font: 900 clamp(52px, 9.6vw, 168px)/.88 var(--f-display); font-variation-settings: "wdth" calc(var(--stretch) * .72);
   text-transform: uppercase; letter-spacing: -.015em; padding: .04em 0;
@@ -271,7 +278,7 @@ kbd { font: inherit; border: 1px solid currentColor; border-radius: 4px; padding
 .takes__title { font: 900 clamp(64px, 13.2vw, 232px)/.8 var(--f-display); font-variation-settings: "wdth" calc(var(--stretch) * .7); text-transform: uppercase; text-align: center; letter-spacing: -.015em; color: var(--on-dark); }
 .takes__title span { display: block; }
 .takes__title span + span { color: var(--red); }
-.takes__hint { display: none; } .has-deal .takes__hint { display: block; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: var(--on-dark-2); }
+.takes__hint { display: none; } .has-deal .takes__hint { display: block; white-space: nowrap; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); color: var(--on-dark-2); }
 .take {
   position: absolute; width: min(31vw, 470px); background: var(--paper-2); color: var(--ink);
   --ink: #121111; --ink-2: #4B4743; --paper-2: #EDE9E0;
@@ -674,7 +681,10 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .hero__name { position: relative; top: 0; order: 1; }
   .hero__fig { position: relative; order: 2; left: auto; top: auto; bottom: auto; margin: -9vw auto 0; height: auto; width: 74vw; --fh: auto; }
   .hero__fig::before { content: ""; display: block; padding-top: calc(2000 / 867 * 100%); }
-  .mark--arrow, .note--rolling { display: none; }
+  /* phone: stacked on the paper left of the phone, short arrow into the ring */
+  .mark--arrow { display: none; }
+  .mark--arrow-sm { display: block; left: -6cqw; top: 64.5cqw; width: 30cqw; height: 22cqw; }
+  .note--rolling { right: auto; left: -14cqw; top: 39cqw; font-size: clamp(20px, 11.5cqw, 40px); line-height: .82; white-space: normal; width: 6ch; transform: rotate(-8deg); }
   .hero__right, .hero__left { position: static; width: auto; padding: 0 var(--pad); display: block; }
   .hero__left { order: 4; padding-top: 44px; }
   .hero__right { order: 5; padding-top: 36px; padding-bottom: 20px; }
@@ -683,10 +693,11 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
   .logline { min-height: 0; padding: 16vh var(--pad); }
   .focus { grid-template-columns: 1fr; gap: 28px; padding-bottom: 10vh; }
   .focus__side { position: static; }
-  .takes__pin { display: block; padding: 14vh var(--pad) 4vh; }
-  .takes__title { text-align: left; margin-bottom: 8vh; }
+  /* the plain list (no deal: reduced motion, no JS, landscape phones) */
+  .takes__pin:not(.has-deal) { display: block; padding: 14vh var(--pad) 4vh; }
+  .takes__pin:not(.has-deal) > .takes__title { text-align: left; margin-bottom: 8vh; }
   .takes__hint { display: none; }
-  .take { position: relative; inset: auto !important; width: auto; margin: 0 0 13vh; display: block !important; }
+  .takes__pin:not(.has-deal) > .take { position: relative; inset: auto !important; width: auto; margin: 0 0 13vh; display: block !important; }
   .take--a { rotate: -2deg; } .take--b { rotate: 1.5deg; } .take--c { rotate: -1deg; }
   .bsides__list a { grid-template-columns: 1fr 28px; gap: 6px 12px; }
   .bsides__d, .bsides__s { grid-column: 1; }
@@ -723,6 +734,17 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius
 }
 
 /* ---------- reduced motion ---------- */
+/* up to 1100px the takes are dealt into one deck in the middle of the screen, each print landing on the last */
+.takes__pin.is-deck { min-height: 0; }
+.takes__pin.is-deck > .take { inset: auto; left: 50%; top: calc(50% + var(--navh) / 2); translate: -50% -50%; width: min(84vw, 420px); margin: 0 !important; display: block; }
+.is-deck .take--a { rotate: -3deg; } .is-deck .take--b { rotate: 2.5deg; } .is-deck .take--c { rotate: -1deg; }
+.is-deck .take--b .note--take { bottom: -30px; }
+@media (max-width: 760px) {
+  .takes__pin.is-deck { align-content: start; padding-top: calc(var(--navh) + 4svh); }
+  .is-deck .takes__title { font-size: 16vw; }
+  .takes__pin.is-deck > .take { width: 82vw; top: auto; bottom: 78px; translate: -50% 0; transform-origin: 50% 100%; }
+  .is-deck .take h3 { font-size: 30px; } .is-deck .take p { font-size: 14.5px; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
   .rec, .doc__dot { animation: none; }
