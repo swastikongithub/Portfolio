@@ -369,7 +369,7 @@ a.focus__see[href^="http"]::after { content: " \2197"; }
 @media (hover: hover) { .take__link:hover { color: #BC1D14; } }
 .take__links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 4px 0 0; }
 .take__links .take__link { margin-top: 0; }
-.take__link--quiet { font-weight: 500; opacity: .7; border-bottom-width: 1px; }
+.take__link--quiet { font-weight: 500; color: #57524B; border-bottom-width: 1px; }   /* about 6.5:1 on the card */
 .take .note--take { font-size: clamp(24px, 2vw, 32px); line-height: 1; color: #FF4A3A; } .note--take { left: 52%; top: -26px; font-size: clamp(22px, 1.9vw, 30px); color: #FF4A3A; transform: rotate(-5deg); }
 .take--b .note--take { left: auto; right: 8%; top: auto; bottom: -34px; transform: rotate(3deg); }
 .take--c .note--take { left: 10%; top: -30px; }
