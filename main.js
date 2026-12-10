@@ -479,7 +479,11 @@
     if (RM || !hasGSAP) { reveal(); return; }
     // wide screens: the prints are dealt across the title. Up to 1100px: dealt into one deck in the middle, each
     // new print landing on the last. Too short for a whole print (landscape phones): the plain list, cards fade up.
+    // switching layout (a resize across 1100px) must start the prints from their CSS again: GSAP remembers the last
+    // layout's transform, and the deck's own centring shift (translate -50%) would be lost, pushing it off to the side
+    const fresh = () => gsap.set(cards, { clearProps: 'all' });
     const deal = deck => {
+      fresh();
       pin.classList.add('has-deal'); pin.classList.toggle('is-deck', deck);
       // the stage holds still with CSS sticky inside a tall track: the browser keeps it steady, even on a phone
       const track = d.createElement('div'); track.className = 'takes__track'; track.classList.toggle('is-deck', deck);
@@ -528,12 +532,13 @@
         ? { y: () => innerHeight, rotate: i % 2 ? 9 : -8, duration: 1, ease: 'power3.out' }
         : { yPercent: 150, rotate: (i % 2 ? 14 : -12), x: (i - 1) * 60, duration: 1, ease: 'power3.out' }, i));
       tl.to({}, { duration: .3 });
-      return () => { ScrollTrigger.removeEventListener('refreshInit', fit); visible.forEach(c => { c.style.scale = ''; c.style.top = ''; }); pin.classList.remove('has-deal', 'is-deck'); track.before(pin); track.remove(); };
+      return () => { ScrollTrigger.removeEventListener('refreshInit', fit); pin.classList.remove('has-deal', 'is-deck'); track.before(pin); track.remove(); fresh(); };
     };
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1101px)', () => deal(false));
     mm.add('(max-width: 1100px) and (min-height: 560px)', () => deal(true));
     mm.add('(max-width: 1100px) and (max-height: 559.98px)', () => {
+      fresh();
       cards.forEach(c => gsap.from(c, { y: 80, opacity: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: c, start: 'top 85%', onEnter: () => c.querySelector('.note--take').classList.add('is-drawn') } }));
     });
   }
@@ -748,6 +753,15 @@
     if (!out.childElementCount) print(TOUCH ? 'Final Cut console. Tap a command below, or type one.' : 'Final Cut console. Type "help".', 'ok');
     if (!TOUCH) inp.focus();
   }
+  // the console sits in the middle of the screen; when a phone's keyboard comes up, it rises to stay in the middle of what's left
+  function fitTerm() {
+    term.style.translate = '';
+    const vv = window.visualViewport, kb = vv ? innerHeight - vv.height : 0;
+    if (!term.open || kb < 80) return;
+    term.style.translate = '0 ' + -Math.min(kb / 2, term.getBoundingClientRect().top - 12) + 'px';
+  }
+  if (TOUCH && window.visualViewport) visualViewport.addEventListener('resize', fitTerm);
+  term.addEventListener('close', fitTerm);
   function run(raw) {
     print('$ ' + raw); const [c, a] = [raw.split(' ')[0], raw.split(' ').slice(1).join(' ')];
     let r;

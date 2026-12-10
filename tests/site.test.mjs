@@ -394,6 +394,18 @@ describe('home', () => {
     }
   });
 
+  it('narrowing a wide window into the deck keeps the deck centred and whole', async () => {
+    const page = await browser.open(server.base + '/', { width: 1440, height: 1000 });
+    try {
+      await page.send('Emulation.setDeviceMetricsOverride', { width: 760, height: 1000, deviceScaleFactor: 1, mobile: false }); await page.wait(1500);
+      const t = await page.eval(`(() => { const t = document.querySelector('.takes__track'); return { top: t.getBoundingClientRect().top + scrollY, h: t.offsetHeight, deck: t.classList.contains('is-deck') }; })()`);
+      assert.ok(t.deck, 'no deck at 760 wide');
+      await page.eval(`scrollTo(0, ${Math.round(t.top + t.h - 1000)})`); await page.wait(1600);
+      const r = await page.eval(`[...document.querySelectorAll('.take')].filter(c => getComputedStyle(c).display !== 'none').map(c => { const b = c.getBoundingClientRect(); return { l: b.left, r: b.right, mid: (b.left + b.right) / 2 }; })`);
+      r.forEach((c, i) => { assert.ok(c.l >= -40 && c.r <= 800, `print ${i + 1} runs off the side: ${Math.round(c.l)}–${Math.round(c.r)}`); assert.ok(Math.abs(c.mid - 380) < 60, `print ${i + 1} is off centre`); });
+    } finally { await page.close(); }
+  });
+
   it('phone: the takes stage holds with CSS sticky (no JS pin), and the title starts mid-screen', async () => {
     const page = await browser.open(server.base + '/', PHONE);
     try {

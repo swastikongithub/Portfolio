@@ -41,20 +41,6 @@
   if (document.fonts) document.fonts.ready.then(lift);
   if (window.ResizeObserver && quoteBox) { const ro = new ResizeObserver(lift); ro.observe(quoteBox); if (portrait) ro.observe(portrait); }
 
-  // the sky: a few twinkling characters, like the one behind the footer, built the first time it opens
-  function buildSky() {
-    if (sky.childElementCount) return;
-    const G = ['·', '·', '.', '·', '+', '*', '✦'], C = ['#EDE9E0', '#EDE9E0', '#F4F1EA', '#C9D6FF', '#9DB4FF', '#FFD9BC'];
-    const pick = a => a[Math.random() * a.length | 0], n = Math.min(160, Math.round(innerWidth * innerHeight / 8000));
-    const f = document.createDocumentFragment();
-    for (let i = 0; i < n; i++) {
-      const st = document.createElement('i'); st.textContent = pick(G);
-      st.style.cssText = `left:${(Math.random() * 100).toFixed(2)}%;top:${(Math.random() * 100).toFixed(2)}%;--s:${pick([9, 10, 12, 15])}px;--c:${pick(C)};--d:${(2 + Math.random() * 4).toFixed(2)}s;--dl:-${(Math.random() * 6).toFixed(2)}s`;
-      f.append(st);
-    }
-    sky.append(f);
-  }
-
   const max = () => view.scrollHeight - view.clientHeight;
   // past the thank-you there is nothing left to skip to, so the skip goes
   const progress = () => { const m = max(); scrub.style.transform = `scaleX(${m > 0 ? (view.scrollTop / m).toFixed(4) : 0})`;
@@ -74,6 +60,86 @@
     if (dlg.open && Math.abs(view.scrollTop - set) > 2) { pos = set = view.scrollTop; roll(1800); }
   }, { passive: true });
 
+  // the sky: the night the credits roll through. Characters at three depths drift up with the crawl (the near ones
+  // faster), stretch into streaks when it moves fast, part round a cursor or finger and spring back; now and then a
+  // shooting star. As the last names come up, a red dawn rises behind them: the night ends where the credits do.
+  // Canvas 2D, only while the credits are open. Under reduced motion it holds still; the dawn still follows the scroll.
+  const Sky = (() => {
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d'); sky.append(cv);
+    const G = ['·', '·', '.', '·', '+', '*', '✦'], C = ['#EDE9E0', '#EDE9E0', '#F4F1EA', '#C9D6FF', '#9DB4FF', '#FFD9BC'];
+    const SIZES = [9, 10, 12, 15], pick = a => a[Math.random() * a.length | 0];
+    const mono = (getComputedStyle(html).getPropertyValue('--f-mono') || 'monospace').trim();
+    let W = 0, H = 0, stars = [], run = 0, t0 = 0, lastY = 0, vel = 0, px = -1e4, py = -1e4, shot = null, nextShot = 0;
+    function size() {
+      const dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.min(340, Math.round(W * H / 4200));
+      stars = Array.from({ length: n }, () => { const z = Math.random();
+        return { x: Math.random() * W, y: Math.random() * H, z, g: pick(G), c: pick(C), s: SIZES[Math.min(3, z * 4 | 0)], tw: Math.random() * 6.3, ts: .5 + Math.random() * 1.5, ox: 0, oy: 0, vx: 0, vy: 0 }; })
+        .sort((a, b) => a.s - b.s);   // grouped by size, so the font is set four times a frame, not hundreds
+    }
+    function draw(now) {
+      const dt = Math.min(.05, Math.max(.001, (now - t0) / 1000)); t0 = now;
+      const y = view.scrollTop, dy = y - lastY; lastY = y;
+      vel += (dy / dt - vel) * .15;
+      const m = max(), p = m > 0 ? y / m : 0, dawn = Math.min(1, Math.max(0, (p - .5) / .42));
+      ctx.clearRect(0, 0, W, H);
+      if (dawn > 0) {
+        const g = ctx.createLinearGradient(0, H, 0, H * .3);
+        g.addColorStop(0, `rgba(255,74,58,${(.26 * dawn).toFixed(3)})`); g.addColorStop(.4, `rgba(255,128,84,${(.08 * dawn).toFixed(3)})`); g.addColorStop(1, 'rgba(255,128,84,0)');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+      if (!RM && px > -1e3) {   // a little light where you are
+        const g = ctx.createRadialGradient(px, py, 0, px, py, 240);
+        g.addColorStop(0, 'rgba(255,228,200,.04)'); g.addColorStop(1, 'rgba(255,236,214,0)'); ctx.fillStyle = g; ctx.fillRect(px - 240, py - 240, 480, 480);
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      let font = 0;
+      const speed = Math.abs(vel), dir = Math.sign(vel);
+      for (const s of stars) {
+        if (!RM) {
+          s.y -= dy * (.06 + s.z * .34);
+          if (s.y < -24) { s.y += H + 48; s.x = Math.random() * W; } else if (s.y > H + 24) { s.y -= H + 48; s.x = Math.random() * W; }
+          const ex = s.x + s.ox - px, ey = s.y + s.oy - py, d2 = ex * ex + ey * ey;
+          if (d2 < 19600) { const d = Math.sqrt(d2) || 1, f = (1 - d / 140) * 1400 * (.35 + s.z); s.vx += ex / d * f * dt; s.vy += ey / d * f * dt; }
+          s.vx = (s.vx - s.ox * 46 * dt) * .87; s.vy = (s.vy - s.oy * 46 * dt) * .87; s.ox += s.vx * dt; s.oy += s.vy * dt;
+        }
+        const x = s.x + s.ox, sy = s.y + s.oy, near = px > -1e3 ? Math.max(0, 1 - Math.hypot(x - px, sy - py) / 220) : 0;
+        const tw = RM ? .5 : .5 + .5 * Math.sin(s.tw + now / 1000 * s.ts);
+        ctx.globalAlpha = Math.min(1, .12 + tw * .5 * (.3 + .7 * s.z) + near * .55);
+        const st = RM ? 0 : Math.min(180, speed * (.012 + s.z * .05));
+        if (st > 6) {
+          ctx.strokeStyle = s.c; ctx.lineWidth = .5 + s.z * 1.2; ctx.beginPath(); ctx.moveTo(x, sy); ctx.lineTo(x, sy + dir * st); ctx.stroke();
+        } else {
+          if (font !== s.s) { font = s.s; ctx.font = `${s.s}px ${mono}`; }
+          ctx.fillStyle = s.c; ctx.fillText(s.g, x, sy);
+        }
+      }
+      if (!RM) {
+        if (!shot && now > nextShot) { const x = W * (.25 + Math.random() * .7); shot = { x, y: H * Math.random() * .4, t: 0, L: 140 + Math.random() * 120, a: Math.PI * (.68 + Math.random() * .12) }; }
+        if (shot) {
+          shot.t += dt / .9; const k = shot.t, hx = shot.x + Math.cos(shot.a) * k * W * .45, hy = shot.y + Math.sin(shot.a) * k * W * .45;
+          const tx = hx - Math.cos(shot.a) * shot.L, ty = hy - Math.sin(shot.a) * shot.L, g = ctx.createLinearGradient(tx, ty, hx, hy);
+          g.addColorStop(0, 'rgba(244,241,234,0)'); g.addColorStop(1, 'rgba(244,241,234,.85)');
+          ctx.globalAlpha = Math.sin(Math.min(1, k) * Math.PI); ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(hx, hy); ctx.stroke();
+          if (k >= 1) { shot = null; nextShot = now + 4500 + Math.random() * 5000; }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    const loop = t => { draw(t); run = requestAnimationFrame(loop); };
+    dlg.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; });
+    dlg.addEventListener('pointerleave', () => { px = py = -1e4; });
+    dlg.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') px = py = -1e4; });
+    dlg.addEventListener('pointercancel', () => { px = py = -1e4; });
+    addEventListener('resize', () => { if (dlg.open) { size(); if (RM) draw(performance.now()); } });
+    if (RM) view.addEventListener('scroll', () => { if (dlg.open) draw(performance.now()); }, { passive: true });
+    return {
+      start() { size(); lastY = view.scrollTop; vel = 0; shot = null; nextShot = performance.now() + 2500; t0 = performance.now(); if (RM) draw(t0); else if (!run) run = requestAnimationFrame(loop); },
+      stop() { cancelAnimationFrame(run); run = 0; px = py = -1e4; }
+    };
+  })();
+
   function open(fromLink) {
     if (dlg.open) return;
     opener = document.activeElement;
@@ -82,7 +148,7 @@
     const cx = onScreen ? s.left + s.width / 2 : innerWidth / 2, cy = onScreen ? s.top + s.height / 2 : innerHeight / 2;
     dlg.style.setProperty('--mx', cx + 'px'); dlg.style.setProperty('--my', cy + 'px');
     dlg.style.setProperty('--mr', Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 'px');
-    buildSky();
+    Sky.start();
     dlg.showModal(); html.classList.add('is-rolling'); document.dispatchEvent(new Event('roll:open'));
     view.scrollTop = 0; pos = set = 0; progress();
     requestAnimationFrame(() => requestAnimationFrame(() => dlg.classList.add('is-on')));
@@ -95,7 +161,7 @@
     cancelAnimationFrame(raf); raf = 0;
     dlg.classList.remove('is-on'); dlg.classList.add('is-closing');
     const done = () => {
-      dlg.classList.remove('is-closing'); dlg.close(); html.classList.remove('is-rolling');
+      dlg.classList.remove('is-closing'); dlg.close(); html.classList.remove('is-rolling'); Sky.stop();
       document.dispatchEvent(new Event('roll:close'));
       if (opener && opener.isConnected) opener.focus({ preventScroll: true });
     };
