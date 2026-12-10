@@ -109,10 +109,8 @@ describe('home', () => {
     const page = await browser.open(server.base + '/', DESKTOP);
     try {
       const theme0 = await page.eval('document.documentElement.dataset.theme || "day"');
-      // the Night switch lives in the menu
-      await page.click('#menuBtn'); await page.wait(900);
+      // the night/day switch lives in the nav
       await page.click('#themeBtn'); await page.wait(900);
-      await page.key('Escape'); await page.wait(700);
       assert.notEqual(await page.eval('document.documentElement.dataset.theme || "day"'), theme0);
       await page.click('[data-grade="noir"]'); await page.wait(300);
       assert.equal(await page.eval('document.documentElement.dataset.grade'), 'noir');

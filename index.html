@@ -39,6 +39,15 @@
   <a class="nav__logo" href="#top" aria-label="Swastik, back to top"><span class="logo" aria-hidden="true">Swast<span class="logo__i">ı<i class="rec"></i></span>k</span></a>
   <div class="nav__tools">
     <span class="nav__tc mono" aria-hidden="true">00:00:00:00</span>
+    <!-- day for night: the film trick of shooting in daylight and grading it to night. A grease-pencil sun that
+         rubs itself out and redraws as a moon (and back). The label is for screen readers; the note shows on hover -->
+    <button class="nav__theme" id="themeBtn" type="button" aria-pressed="false">
+      <svg class="dfn" viewBox="0 0 32 32" aria-hidden="true">
+        <g class="dfn__sun"><path class="dfn__disc" pathLength="1" d="M16.4 10.2c3.4.1 5.9 2.9 5.7 6.1-.2 3.3-3 5.8-6.3 5.6-3.2-.2-5.6-2.9-5.4-6 .2-3.2 2.9-5.6 6.2-5.5"/><path class="dfn__rays" pathLength="1" d="M16 3.2v3.4M16 25.6v3.3M3.2 16h3.4M25.4 16h3.4M7 7l2.4 2.4M22.6 22.6l2.4 2.4M7 25l2.4-2.4M22.6 9.4L25 7"/></g>
+        <g class="dfn__moon"><path pathLength="1" d="M19.6 5.4A11 11 0 1 0 26.8 21.2 8.6 8.6 0 0 1 19.6 5.4Z"/><path class="dfn__star" pathLength="1" d="M26 5.6l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></g>
+      </svg>
+      <span class="sr" id="themeLabel">Night</span><span class="nav__dfn" aria-hidden="true"></span>
+    </button>
     <button class="slate-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
       <svg viewBox="0 0 40 32" aria-hidden="true"><line class="sb sb--1" x1="6" y1="8" x2="34" y2="8"/><line class="sb sb--2" x1="6" y1="16" x2="34" y2="16"/><line class="sb sb--3" x1="6" y1="24" x2="34" y2="24"/></svg>
     </button>
@@ -69,7 +78,6 @@
         <li><a href="mailto:swastiksingh288@gmail.com">Email</a></li>
       </ul>
       <div class="menu__tools">
-        <button class="pill" id="themeBtn" type="button" aria-pressed="false"><span class="pill__dot" aria-hidden="true"></span><span id="themeLabel">Night</span></button>
         <button class="pill" id="soundBtn" type="button" aria-pressed="false">Sound off</button>
       </div>
       <p class="menu__hint"><button class="conbtn mono" type="button" data-console><span class="conbtn__k">Press <kbd>`</kbd> for the console</span><span class="conbtn__t"><span class="conbtn__p" aria-hidden="true">&gt;_</span> Open the console</span></button></p>
@@ -177,7 +185,7 @@
         <h3 id="t1">Dispatchly</h3>
         <p>Live delivery dispatch and tracking, with a whole demo city to throw at it: about 40 restaurants and 140 riders. Every screen has to agree, live.</p>
         <p class="take__stack mono">.NET 10 · Angular · PostGIS · Redis · SignalR</p>
-        <a class="take__link" href="https://github.com/swastikongithub/Dispatchly">Read the code <span aria-hidden="true">↗</span></a>
+        <p class="take__links"><a class="take__link" href="https://dispatchly.space/">Try the live demo <span aria-hidden="true">↗</span></a><a class="take__link take__link--quiet" href="https://github.com/swastikongithub/Dispatchly">Read the code <span aria-hidden="true">↗</span></a></p>
       </div>
       <p class="note note--take" aria-hidden="true">print this one</p>
     </article>
