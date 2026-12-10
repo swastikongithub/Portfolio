@@ -1,100 +1,440 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Swastik Singh, software engineer</title>
-    <meta
-      name="description"
-      content="Swastik Singh builds backends for the second time something happens: LPU Reserve, VulnTrack, Tenora and an AI Interview Platform, each built around one guarantee the database enforces."
-    />
-    <link rel="canonical" href="https://portfolio-swastiksingh.vercel.app/" />
-    <meta name="author" content="Swastik Singh" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Swastik Singh" />
-    <meta property="og:title" content="Swastik Singh: everything works once" />
-    <meta
-      property="og:description"
-      content="Four systems, four sentences that must stay true: one booking per slot, an owner per organization, one state change per webhook, no self-made admins."
-    />
-    <meta property="og:url" content="https://portfolio-swastiksingh.vercel.app/" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="theme-color" content="#e4e6e9" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0d0f12" media="(prefers-color-scheme: dark)" />
-    <!-- "SS." outlined in Schibsted Grotesk ExtraBold; no background, ink follows the browser theme.
-         The ?v= busts the long-lived favicon cache when the mark changes. -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+<!DOCTYPE html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swastik — Software developer &amp; digital creator</title>
+<meta name="description" content="Swastik builds websites, web apps and backends, and edits the videos you might've already scrolled past. Delhi.">
+<meta name="theme-color" content="#EDE9E0">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Reenie+Beanie&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.webp" type="image/webp">
+<link rel="stylesheet" href="styles.css">
+<script>
+  (function () {
+    var d = document.documentElement; d.classList.add('js');
+    try { if (!sessionStorage.getItem('fc3-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('intro-pending'); setTimeout(function () { d.classList.remove('intro-pending'); }, 4000); } } catch (e) {}
+    try { var s = JSON.parse(localStorage.getItem('fc3') || '{}');
+      if (s.theme) d.dataset.theme = s.theme; if (s.grade) d.dataset.grade = s.grade;
+      if (s.wdth) d.style.setProperty('--stretch', s.wdth); if (s.grain) d.dataset.grain = 'on'; if (s.bars) d.dataset.bars = 'on';
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#work">Skip to the work</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="t"/><feDisplacementMap in="SourceGraphic" in2="t" scale="2.2"/></filter></svg>
 
-    <script>
-      // Resolve the theme before first paint so there is no flash of the wrong palette.
-      (function () {
-        var d = document.documentElement;
-        d.classList.add('js');
-        var theme = null;
-        try { theme = localStorage.getItem('portfolio-theme'); } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
-        if (theme === 'dark') d.classList.add('dark');
-        d.style.colorScheme = theme;
-      })();
-    </script>
+<header class="nav" id="nav">
+  <a class="nav__logo" href="#top" aria-label="Swastik, back to top"><span class="logo" aria-hidden="true">Swast<span class="logo__i">ı<i class="rec"></i></span>k</span></a>
+  <div class="nav__tools">
+    <span class="nav__tc mono" aria-hidden="true">00:00:00:00</span>
+    <button class="slate-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+      <svg viewBox="0 0 40 32" aria-hidden="true"><line class="sb sb--1" x1="6" y1="8" x2="34" y2="8"/><line class="sb sb--2" x1="6" y1="16" x2="34" y2="16"/><line class="sb sb--3" x1="6" y1="24" x2="34" y2="24"/></svg>
+    </button>
+  </div>
+</header>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Fonts load without blocking first paint (text shows in the fallback, then swaps). -->
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Martian+Mono:wdth,wght@75..112.5,300..700&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=Martian+Mono:wdth,wght@75..112.5,300..700&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
-
-    <style>
-      /* Static first frame: complete without JavaScript, replaced when the app mounts. */
-      .boot { min-height: 100svh; box-sizing: border-box; padding: 96px clamp(16px, 3.2vw, 48px) 48px;
-        display: flex; flex-direction: column; justify-content: space-between; gap: 40px;
-        background: #e4e6e9; color: #0e1115; font-family: 'Schibsted Grotesk', system-ui, sans-serif; }
-      .dark .boot { background: #0d0f12; color: #e7e9ec; }
-      .boot small { font-size: 1rem; }
-      .boot h1 { margin: 12px 0 0; font-size: clamp(3.4rem, 10.4vw, 11.5rem); line-height: .88; font-weight: 800; letter-spacing: -.045em; }
-      .boot p { max-width: 40ch; font-size: 1.2rem; line-height: 1.45; margin: 0 0 18px; }
-      .boot a { color: inherit; margin-right: 18px; }
-      .js .boot { visibility: hidden; animation: boot-reveal 0s 3s forwards; }
-      @keyframes boot-reveal { to { visibility: visible; } }
-    </style>
-  </head>
-  <body>
-    <div id="root">
-      <main class="boot">
-        <div>
-          <small>Swastik Singh, software engineer</small>
-          <h1>Everything works once.</h1>
-        </div>
-        <div>
-          <p>I build backends for the second time: the double click, the duplicate webhook, two people at the same instant.</p>
-          <p>
-            <a href="/projects/lpu-reserve">LPU Reserve</a>
-            <a href="/projects/vulntrack">VulnTrack</a>
-            <a href="/projects/tenora">Tenora</a>
-            <a href="/projects/ai-interview-platform">AI Interview Platform</a>
-          </p>
-          <p>
-            <a href="mailto:swastiksingh288@gmail.com">swastiksingh288@gmail.com</a>
-            <a href="https://github.com/swastikongithub">GitHub</a>
-            <a href="https://www.linkedin.com/in/swastiksin/">LinkedIn</a>
-            <a href="/swastik-singh-resume.pdf">Resume (PDF)</a>
-          </p>
-        </div>
-      </main>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+  <div class="menu__inner">
+    <p class="menu__k mono">Scene list · <span id="menuTc">00:00:00:00</span></p>
+    <ol class="menu__list">
+      <li><a href="#top" data-cap="SC 01 · Cold open · caught looking off-camera"><span class="mono">SC 01</span><b>Home</b></a></li>
+      <li><a href="#work" data-cap="SC 02 · Three takes that made the cut"><span class="mono">SC 02</span><b>Work</b></a></li>
+      <li><a href="#edits" data-cap="SC 03 · 45 days of posting, 149K on the big one"><span class="mono">SC 03</span><b>Edits</b></a></li>
+      <li><a href="#play" data-cap="SC 04 · Grade the whole site yourself"><span class="mono">SC 04</span><b>Playground</b></a></li>
+      <li><a href="#contact" data-cap="SC 05 · Where you come in"><span class="mono">SC 05</span><b>Contact</b></a></li>
+      <li><a href="cv/" data-cap="SC 06 · The paperwork, one page"><span class="mono">SC 06</span><b>CV</b></a></li>
+    </ol>
+    <figure class="menu__mon" aria-hidden="true">
+      <img src="img/portrait.webp" width="886" height="1200" alt="" loading="lazy">
+      <i class="menu__corner menu__corner--tl"></i><i class="menu__corner menu__corner--tr"></i><i class="menu__corner menu__corner--bl"></i><i class="menu__corner menu__corner--br"></i>
+      <figcaption class="mono" id="menuCap">SC 01 · Cold open · caught looking off-camera</figcaption>
+    </figure>
+    <div class="menu__foot">
+      <ul class="menu__social">
+        <li><a href="https://github.com/swastikongithub">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/swastiksin/">LinkedIn</a></li>
+        <li><a href="https://www.instagram.com/swastik.mov/">Instagram</a></li>
+        <li><a href="mailto:swastiksingh288@gmail.com">Email</a></li>
+      </ul>
+      <div class="menu__tools">
+        <button class="pill" id="themeBtn" type="button" aria-pressed="false"><span class="pill__dot" aria-hidden="true"></span><span id="themeLabel">Night</span></button>
+        <button class="pill" id="soundBtn" type="button" aria-pressed="false">Sound off</button>
+      </div>
+      <p class="mono menu__hint">Press <kbd>`</kbd> for the console</p>
     </div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  </div>
+</div>
+
+<main id="top">
+<!-- ================= HERO ================= -->
+<section class="hero" id="hero" aria-labelledby="hero-name">
+  <h1 class="hero__name" id="hero-name"><span class="sr">Swastik, software developer and digital creator</span><span class="hero__word" aria-hidden="true"><span>S</span><span>W</span><span>A</span><span>S</span><span>T</span><span>I</span><span>K</span></span></h1>
+
+  <div class="hero__fig" id="heroFig">
+    <div class="hero__lift">
+      <img class="hero__img" src="img/hero.webp" srcset="img/hero-sm.webp 434w, img/hero.webp 867w" sizes="(max-width: 760px) 70vw, 30vw" width="867" height="2000" alt="Swastik taking a mirror selfie at the gym: black tee, grey joggers, earphones in, phone in one hand and a shaker in the other." fetchpriority="high">
+    </div>
+    <svg class="mark mark--ring" viewBox="0 0 200 240" aria-hidden="true" preserveAspectRatio="none"><path pathLength="1" d="M108 14 C 46 8 12 60 16 124 C 20 196 70 232 120 224 C 176 214 194 160 188 102 C 182 44 146 10 96 18 C 80 21 70 28 62 36"/></svg>
+    <p class="note note--rolling" aria-hidden="true">always rolling</p>
+    <svg class="mark mark--arrow" viewBox="0 0 220 120" aria-hidden="true"><path pathLength="1" d="M6 98 C 60 104 128 92 168 54 C 180 42 188 30 194 16"/><path pathLength="1" d="M168 22 L 196 12 L 202 42"/></svg>
+  </div>
+
+  <div class="hero__left">
+    <p class="hero__lede"><em>I create.</em></p>
+    <p class="hero__copy">Websites, web apps and backends, plus the edits you might’ve already scrolled past. I build from scratch, then keep tweaking until it feels right.</p>
+    <div class="hero__cta">
+      <a class="btn btn--ink" href="#work">See the work <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5 8 13.5l5-5"/></svg></a>
+      <a class="btn btn--ghost" href="#contact">Say hi</a>
+    </div>
+  </div>
+
+  <div class="hero__right">
+    <dl class="facts mono">
+      <div><dt>Role</dt><dd>Software developer &amp; digital creator</dd></div>
+      <div><dt>Based</dt><dd>Delhi, India</dd></div>
+      <div><dt>Hours</dt><dd>Mostly after midnight</dd></div>
+      <div><dt>Status</dt><dd><span class="rec rec--sm" aria-hidden="true"></span>Open to freelance, full-time &amp; collabs</dd></div>
+    </dl>
+    <nav class="sheet" aria-label="Now showing">
+      <p class="sheet__k mono">Now showing</p>
+      <ol>
+        <li><a href="#work"><span class="mono">01</span>Dispatchly</a></li>
+        <li><a href="#work"><span class="mono">02</span>LPU Reserve</a></li>
+        <li><a href="#work"><span class="mono">03</span>SyncSpace</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+
+<!-- ================= LOGLINE ================= -->
+<section class="logline" aria-label="In one paragraph">
+  <p class="logline__text" id="logline">I’m a developer who edits videos, and an editor who writes code. Either way I’m making something that didn’t exist yesterday, then fiddling with it at 2&nbsp;a.m. until it <span class="hl">feels exactly right.<svg class="mark mark--under" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20 C 90 8 210 6 396 14 M 30 26 C 140 18 260 18 360 22"/></svg></span></p>
+</section>
+
+<!-- ================= RACK FOCUS ================= -->
+<section class="focus" aria-labelledby="focus-title">
+  <div class="focus__side">
+    <h2 class="focus__title" id="focus-title">Things I&nbsp;make</h2>
+    <p>I’m more into what a tool can make than the tool itself. Lately that’s meant Django, .NET, Angular, React, Node, Postgres, Redis, Yjs and Unity, and whatever editor’s open at 2&nbsp;a.m.</p>
+    <p class="focus__lens mono" aria-hidden="true">FOCUS <b id="lensVal">1.2m</b></p>
+  </div>
+  <ul class="focus__list" id="focusList">
+    <li>Websites</li><li>Web apps</li><li>Backends</li><li>Real-time systems</li><li>Motion</li><li>Video edits</li><li>Content</li><li>Games, sometimes</li>
+  </ul>
+</section>
+
+<!-- ================= TAKES ================= -->
+<section class="takes" id="work" aria-labelledby="takes-title">
+  <div class="takes__pin" id="takesPin">
+    <h2 class="takes__title" id="takes-title"><span>Takes that</span> <span>made the cut.</span></h2>
+    <p class="takes__hint mono" aria-hidden="true">3 printed · keep scrolling</p>
+
+    <article class="take take--a" aria-labelledby="t1">
+      <div class="take__screen take__screen--map" aria-hidden="true">
+        <svg class="map" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice">
+          <g class="map__streets"><path d="M0 60H480M0 128H480M0 196H480M0 258H480M70 0V300M156 0V300M238 0V300M318 0V300M404 0V300M0 300 210 0M150 300 480 40"/></g>
+          <path class="map__route" id="r1" d="M70 258 L70 196 L156 196 L156 128 L318 128 L318 60"/>
+          <path class="map__route" id="r2" d="M404 258 L404 196 L238 196 L238 60 L156 60"/>
+          <path class="map__route" id="r3" d="M0 128 L70 128 L70 60 L238 60"/>
+          <g class="map__pins"><circle cx="318" cy="60" r="7"/><circle cx="156" cy="60" r="7"/><circle cx="238" cy="60" r="7"/></g>
+          <circle class="rider" r="5"><animateMotion dur="7s" repeatCount="indefinite" rotate="auto"><mpath href="#r1"/></animateMotion></circle>
+          <circle class="rider" r="5"><animateMotion dur="9s" repeatCount="indefinite" begin="-3s"><mpath href="#r2"/></animateMotion></circle>
+          <circle class="rider" r="5"><animateMotion dur="6s" repeatCount="indefinite" begin="-1s"><mpath href="#r3"/></animateMotion></circle>
+        </svg>
+        <div class="ticket mono"><b>#4821</b><span>picked up · 6 min</span></div>
+        <div class="ticket ticket--b mono"><b>140</b><span>riders live</span></div>
+      </div>
+      <div class="take__body">
+        <p class="take__no mono">Take 01</p>
+        <h3 id="t1">Dispatchly</h3>
+        <p>Live delivery dispatch and tracking, with a whole demo city to throw at it: about 40 restaurants and 140 riders. Every screen has to agree, live.</p>
+        <p class="take__stack mono">.NET 10 · Angular · PostGIS · Redis · SignalR</p>
+        <a class="take__link" href="https://github.com/swastikongithub/Dispatchly">Read the code <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="note note--take" aria-hidden="true">print this one</p>
+    </article>
+
+    <article class="take take--b" aria-labelledby="t2">
+      <div class="take__screen take__screen--cal" aria-hidden="true">
+        <div class="cal">
+          <span class="cal__h mono">MON</span><span class="cal__h mono">TUE</span><span class="cal__h mono">WED</span><span class="cal__h mono">THU</span>
+          <span class="slot slot--b">Lab 3</span><span></span><span class="slot">Court 2</span><span></span>
+          <span></span><span class="slot slot--hot">Seminar Hall<em>10:00</em></span><span></span><span class="slot slot--b">3D printer</span>
+          <span class="slot">Camera kit</span><span></span><span class="slot slot--b">Room 34-201</span><span></span>
+        </div>
+        <div class="clash mono"><b>Refused.</b> Seminar Hall is already booked at 10:00.</div>
+      </div>
+      <div class="take__body">
+        <p class="take__no mono">Take 02</p>
+        <h3 id="t2">LPU Reserve</h3>
+        <p>Every bookable thing on campus in one place: rooms, labs, courts, cameras, 3D printers. Two people, one room, the same minute? The database refuses the second claim, however many requests race.</p>
+        <p class="take__stack mono">Django · PostgreSQL</p>
+        <a class="take__link" href="https://django-edurev-p20.onrender.com">Try the live demo <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="note note--take" aria-hidden="true">the one I still think about</p>
+    </article>
+
+    <article class="take take--c" aria-labelledby="t3">
+      <div class="take__screen take__screen--doc" aria-hidden="true">
+        <div class="doc">
+          <p class="doc__status mono"><span class="doc__dot"></span><span class="doc__state">Offline · 3 edits queued</span></p>
+          <p class="doc__h">Launch notes</p>
+          <p class="doc__l" style="--w:92%"></p><p class="doc__l" style="--w:78%"></p>
+          <p class="doc__l doc__l--typing" style="--w:64%"><span class="cur cur--a" data-who="you"></span></p>
+          <p class="doc__l" style="--w:86%"></p>
+          <p class="doc__l doc__l--typing2" style="--w:52%"><span class="cur cur--b" data-who="friend"></span></p>
+        </div>
+      </div>
+      <div class="take__body">
+        <p class="take__no mono">Take 03</p>
+        <h3 id="t3">SyncSpace</h3>
+        <p>Several people, one document. Keep typing when the Wi-Fi dies and it all merges when it comes back. The save indicator isn’t allowed to lie.</p>
+        <p class="take__stack mono">React · Node · MongoDB · Yjs · WebSockets</p>
+        <a class="take__link" href="https://syncspace-xpt6.onrender.com/">Try the live demo <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="note note--take" aria-hidden="true">no lying save buttons</p>
+    </article>
+  </div>
+
+  <div class="bsides">
+    <h3 class="bsides__title">B-sides <em>good footage, different film</em></h3>
+    <ul class="bsides__list">
+      <li><a href="https://tenora-frontend.onrender.com/"><span class="bsides__n">Tenora</span><span class="bsides__d">Multi-tenant SaaS billing: leases, meters, bills, webhooks</span><span class="bsides__s mono">Django · React</span><span class="bsides__a" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://github.com/swastikongithub/CinderPass"><span class="bsides__n">CinderPass</span><span class="bsides__d">A cinematic off-road rally through a generated volcano</span><span class="bsides__s mono">Unity 6 · URP</span><span class="bsides__a" aria-hidden="true">↗</span></a></li>
+      <li><a href="https://github.com/swastikongithub/saath"><span class="bsides__n">Saath <span lang="hi">साथ</span></span><span class="bsides__d">A trusted-person scam shield for older UPI users</span><span class="bsides__s mono">Product design</span><span class="bsides__a" aria-hidden="true">↗</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= EDITS ================= -->
+<section class="edits" id="edits" aria-labelledby="edits-title">
+  <div class="edits__head">
+    <h2 class="edits__title" id="edits-title">I edit things that aren’t code&nbsp;too.</h2>
+    <p class="edits__note">A 45-post daily run, 21&nbsp;Nov → 15&nbsp;Jan. A couple of them got away from me 😭</p>
+    <a class="btn btn--ghost" href="https://www.instagram.com/swastik.mov/">@swastik.mov <span aria-hidden="true">↗</span></a>
+  </div>
+  <ol class="reels">
+    <li class="reel reel--1"><a href="https://www.instagram.com/reel/DSg5RsdEQIh/"><span class="reel__views"><b>149K</b> views</span><img src="img/reel-DSg5RsdEQIh.jpg" width="640" height="360" loading="lazy" alt="Reel cover: “Editing isn’t hard”, Swastik talking to camera"><span class="reel__cap mono">Post 29 · “Comment BGM.”</span></a><svg class="mark mark--circle" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M150 10 C 60 6 8 40 12 76 C 16 118 96 134 170 128 C 246 122 294 96 288 60 C 282 22 210 4 120 14"/></svg></li>
+    <li class="reel reel--2"><a href="https://www.instagram.com/reel/DSTuTZjEnYl/"><span class="reel__views"><b>106K</b> views</span><img src="img/reel-DSTuTZjEnYl.jpg" width="640" height="360" loading="lazy" alt="Reel cover: “Degree I don’t enjoy”, with a giant robot"><span class="reel__cap mono">Post 24 · “I chose the hardest paths…”</span></a></li>
+    <li class="reel reel--3"><a href="https://www.instagram.com/reel/DSITNz7kqA4/"><span class="reel__views"><b>24.2K</b> views</span><img src="img/reel-DSITNz7kqA4.jpg" width="640" height="360" loading="lazy" alt="Reel cover: Swastik recording to camera on the LPU campus lawn"><span class="reel__cap mono">Post 19 · “Recording outside felt…”</span></a></li>
+    <li class="reel reel--5"><a href="https://www.instagram.com/reel/DbD5Fk1N5vy/"><span class="reel__views"><b>20.3K</b> views</span><img src="img/reel-DbD5Fk1N5vy.jpg" width="360" height="640" loading="lazy" alt="Reel cover: Swastik talking to camera about voting on caste and religion"><span class="reel__cap mono">Jul 2026 · “If this offended you…”</span></a></li>
+    <li class="reel reel--4"><a href="https://www.instagram.com/reel/DSbaZczEvUy/"><span class="reel__views"><b>17.8K</b> views</span><img src="img/reel-DSbaZczEvUy.jpg" width="640" height="360" loading="lazy" alt="Reel cover: “Reason / Insecure”"><span class="reel__cap mono">Post 27 · “Filters don’t just change your face.”</span></a></li>
+  </ol>
+  <p class="fine mono">Views as of 4 Oct 2026 · each one opens on Instagram</p>
+</section>
+
+<!-- ================= PLAYGROUND ================= -->
+<section class="play" id="play" aria-labelledby="play-title">
+  <div class="play__monitor" aria-hidden="true">
+    <div class="mon">
+      <!-- frame 2568: the plate cranes down from the peaks to me; the title sits between the valley and me -->
+      <div class="mon__layer"><img class="mon__plate" src="img/frame-2568-900.webp" srcset="img/frame-2568-900.webp 900w, img/frame-2568-1500.webp 1500w" sizes="(max-width: 760px) 96vw, 52vw" width="1500" height="2000" alt="" loading="lazy" decoding="async"></div>
+      <p class="mon__name">SWASTIK</p>
+      <div class="mon__layer"><img class="mon__me" src="img/frame-2568-me-900.webp" srcset="img/frame-2568-me-900.webp 405w, img/frame-2568-me-1500.webp 675w" sizes="(max-width: 760px) 44vw, 24vw" width="675" height="980" alt="" loading="lazy" decoding="async"></div>
+      <i class="mon__vig"></i>
+      <span class="mon__hud mono mon__hud--tl"><span class="rec rec--sm"></span>REC</span>
+      <span class="mon__hud mono mon__hud--tr" id="monGrade">GRADE · DAY</span>
+      <span class="mon__hud mono mon__hud--bl">2.39 : 1</span>
+      <span class="mon__hud mono mon__hud--br" id="monTc">00:00:00:00</span>
+    </div>
+  </div>
+  <div class="play__panel">
+    <h2 class="play__title" id="play-title">Grade the whole site.</h2>
+    <p>This is my edit suite. Mess with it. The changes apply to every page, and they stick around for your next visit.</p>
+    <fieldset class="ctl">
+      <legend class="mono">Grade</legend>
+      <div class="chips" role="radiogroup" aria-label="Grade">
+        <button type="button" class="chip" role="radio" data-grade="day" aria-checked="true">Day</button>
+        <button type="button" class="chip" role="radio" data-grade="melancholy" aria-checked="false">Melancholy</button>
+        <button type="button" class="chip" role="radio" data-grade="tomorrow" aria-checked="false">Hurry up</button>
+        <button type="button" class="chip" role="radio" data-grade="noir" aria-checked="false">Noir</button>
+      </div>
+    </fieldset>
+    <div class="ctl">
+      <label class="mono" for="stretch">Anamorphic stretch <output id="stretchOut" for="stretch">100</output></label>
+      <input type="range" id="stretch" min="62" max="125" value="100" step="1">
+    </div>
+    <div class="ctl ctl--row">
+      <button type="button" class="toggle" id="grainBtn" aria-pressed="false"><span class="toggle__knob" aria-hidden="true"></span>Film grain</button>
+      <button type="button" class="toggle" id="barsBtn" aria-pressed="false"><span class="toggle__knob" aria-hidden="true"></span>Letterbox</button>
+      <button type="button" class="linkbtn mono" id="resetBtn">Reset</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OFF-SCREEN ================= -->
+<section class="off" aria-labelledby="off-title">
+  <div class="off__head">
+    <h2 class="off__title" id="off-title">Off-screen</h2>
+    <p>This or that. My picks are circled; tap yours and see how we’d get along.</p>
+    <p class="off__score mono" aria-live="polite" id="offScore">0 / 8 picked</p>
+    <!-- also on repeat: an index card, filled in by hand -->
+    <div class="aor">
+      <p class="aor__h mono" id="aor-h">Also on repeat</p>
+      <dl class="aor__list" aria-labelledby="aor-h">
+        <div><dt class="mono">Director</dt><dd>Christopher Nolan</dd></div>
+        <div><dt class="mono">Most days</dt><dd>The gym</dd></div>
+        <div><dt class="mono">Friends call me</dt><dd>Soos</dd></div>
+      </dl>
+    </div>
+  </div>
+  <ul class="tot" id="tot">
+    <li data-mine="0"><button type="button">Night owl</button><span class="tot__or">or</span><button type="button">Early bird</button></li>
+    <li data-mine="0"><button type="button">Mountains</button><span class="tot__or">or</span><button type="button">Sea</button></li>
+    <li data-mine="0"><button type="button">Dark mode</button><span class="tot__or">or</span><button type="button">Light mode</button></li>
+    <li data-mine="0"><button type="button">Sci-fi</button><span class="tot__or">or</span><button type="button">Fantasy</button></li>
+    <li data-mine="0"><button type="button">Tabs</button><span class="tot__or">or</span><button type="button">Spaces</button></li>
+    <li data-mine="1"><button type="button">Text</button><span class="tot__or">or</span><button type="button">Voice note</button></li>
+    <li data-mine="0"><button type="button">Streaming</button><span class="tot__or">or</span><button type="button">Vinyl</button></li>
+    <li data-mine="1"><button type="button">Summer</button><span class="tot__or">or</span><button type="button">Winter</button></li>
+  </ul>
+  <!-- on repeat: a now-playing sheet that really plays: two short clips (audio/), with the official
+       artwork. Nothing plays until you press play. Track data lives in main.js (ON REPEAT). -->
+  <aside class="np" id="np" aria-label="On repeat" data-track="0">
+    <span class="np__grab" aria-hidden="true"></span>
+    <div class="np__art" aria-hidden="true">
+      <img class="np__img is-on" src="img/cover-rather-lie.jpg" width="600" height="600" alt="">
+      <img class="np__img" src="img/cover-i-was-never-there.jpg" width="600" height="600" alt="" loading="lazy">
+    </div>
+    <div class="np__meta">
+      <p class="np__t"><span id="npT">RATHER LIE</span><span class="np__e" title="Explicit" aria-label="Explicit">E</span></p>
+      <p class="np__a" id="npA">Playboi Carti &amp; The Weeknd</p>
+      <button type="button" class="np__fav" aria-pressed="true" aria-label="Favourite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.6l2.5 5.2 5.7.7-4.2 3.9 1.1 5.6L12 16.2 6.9 19l1.1-5.6-4.2-3.9 5.7-.7z"/></svg></button>
+    </div>
+    <div class="np__scrub">
+      <div class="np__track" aria-hidden="true"><i></i></div>
+      <input class="np__range" id="npRange" type="range" min="0" max="55.4" step="0.1" value="0" aria-label="Playback position" aria-valuetext="0:00 of 0:55">
+    </div>
+    <div class="np__times"><span id="npEl" aria-hidden="true">0:00</span><a class="np__badge mono" id="npLink" href="https://music.apple.com/in/album/rather-lie/1802175271?i=1802175533" target="_blank" rel="noopener" aria-label="Full song on Apple Music">Full song <span aria-hidden="true">↗</span></a><span id="npRem" aria-hidden="true">-0:55</span></div>
+    <div class="np__ctrl">
+      <button type="button" class="np__btn" data-np="prev" aria-label="Previous track"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M15 3.4v13.2a1.1 1.1 0 0 1-1.7.93L3.4 10.93a1.1 1.1 0 0 1 0-1.86l9.9-6.6A1.1 1.1 0 0 1 15 3.4zm14 0v13.2a1.1 1.1 0 0 1-1.7.93l-9.9-6.6a1.1 1.1 0 0 1 0-1.86l9.9-6.6A1.1 1.1 0 0 1 29 3.4z"/></svg></button>
+      <button type="button" class="np__btn np__btn--play" data-np="play" aria-label="Play"><svg class="np__i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8a1.2 1.2 0 0 0 1.8 1.03l12-7.4a1.2 1.2 0 0 0 0-2.06l-12-7.4A1.2 1.2 0 0 0 7 4.6z"/></svg><svg class="np__i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="5" height="17" rx="1.4"/><rect x="14" y="3.5" width="5" height="17" rx="1.4"/></svg></button>
+      <button type="button" class="np__btn" data-np="next" aria-label="Next track"><svg viewBox="0 0 32 20" aria-hidden="true"><path d="M17 3.4v13.2a1.1 1.1 0 0 0 1.7.93l9.9-6.6a1.1 1.1 0 0 0 0-1.86l-9.9-6.6A1.1 1.1 0 0 0 17 3.4zm-14 0v13.2a1.1 1.1 0 0 0 1.7.93l9.9-6.6a1.1 1.1 0 0 0 0-1.86l-9.9-6.6A1.1 1.1 0 0 0 3 3.4z"/></svg></button>
+    </div>
+    <p class="np__note" id="npNote" aria-live="polite"></p>
+    <button type="button" class="np__next" id="npNext"><span class="np__next-k">Up next</span><img id="npNI" src="img/cover-i-was-never-there.jpg" width="600" height="600" alt="" loading="lazy"><span class="np__next-t" id="npNT">I Was Never There</span><span class="np__next-a" id="npNA">The Weeknd</span></button>
+  </aside>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <h2 class="contact__title" id="contact-title"><span>Let’s make</span> <span>something that</span> <span>didn’t exist</span> <span>yesterday.</span></h2>
+  <div class="contact__row">
+    <div class="mail">
+      <a class="mail__addr" href="mailto:swastiksingh288@gmail.com">swastiksingh288@gmail.com</a>
+      <button class="btn btn--paper" id="mailBtn" type="button" data-mail="swastiksingh288@gmail.com">Copy email</button>
+    </div>
+    <div class="contact__side">
+      <p>Freelance, full-time, a collab, or just to say hi. <span lang="hi-Latn">Chalo, baat karte hain.</span></p>
+      <ul class="socials">
+        <li><a href="https://github.com/swastikongithub">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.linkedin.com/in/swastiksin/">LinkedIn <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.instagram.com/swastik.mov/">Instagram <span aria-hidden="true">↗</span></a></li>
+        <li><a href="cv/">Read the CV <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ASCII ================= -->
+<section class="dots" aria-labelledby="dots-title">
+  <div class="dots__copy">
+    <h2 class="dots__quote" id="dots-title"><em>“You can only connect the dots looking backwards.”</em></h2>
+    <p class="dots__by mono">Steve Jobs, and roughly how this whole site got made</p>
+    <p class="dots__how">The portrait is 170 × 78 characters, every one on a spring. Run your cursor or finger through it, then click or tap for a shockwave.</p>
+    <button class="linkbtn mono" id="asciiCalm" type="button" aria-pressed="false">Hold still</button>
+  </div>
+  <div class="ascii" id="ascii" role="img" aria-label="An ASCII-art portrait of Swastik in profile, made of coloured characters."><canvas aria-hidden="true"></canvas></div>
+</section>
+</main>
+
+<footer class="foot">
+  <!-- end credits: it's a video editor's site, so it rolls credits -->
+  <div class="foot__top">
+    <p class="foot__wrap">That’s a wrap<span aria-hidden="true">.</span></p>
+    <dl class="foot__credits">
+      <div><dt>Written, cut &amp; coded by</dt><dd>Swastik</dd></div>
+      <div><dt>Typefaces</dt><dd>Archivo, Instrument Serif, Geist &amp; Reenie Beanie</dd></div>
+      <div><dt>Moving parts</dt><dd>GSAP, Lenis &amp; a lot of springs</dd></div>
+      <div><dt>Special thanks</dt><dd>You, for watching till the end</dd></div>
+    </dl>
+  </div>
+  <div class="foot__bar">
+    <p>© 2026 Swastik. Built by hand in Delhi, mostly at night. <span class="foot__made">Made with <span class="emo emo--heart" role="img" aria-label="love">❤️</span><span class="emo emo--brain" role="img" aria-label="brains">🧠</span> and <span class="emo emo--cc" role="img" aria-label="Claude Code"><svg viewBox="0 -1 18 11" shape-rendering="crispEdges" aria-hidden="true"><g class="cc__body"><path d="M3 0h12v2H3zM3 2h2v2H3zM6 2h6v2H6zM13 2h2v2h-2zM1 4h16v2H1zM3 6h12v2H3z"/><path class="cc__lids" d="M5 2h1v2H5zM12 2h1v2h-1z"/></g><path class="cc__leg cc__leg--a" d="M4 8h1v2H4zM13 8h1v2h-1z"/><path class="cc__leg cc__leg--b" d="M6 8h1v2H6zM11 8h1v2h-1z"/></svg></span></span></p>
+    <div class="foot__end">
+      <p class="mono">Press <kbd>`</kbd> for the console</p>
+      <a href="#top">Back to the top <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
+
+<!-- the mail: a puffy envelope that lives in the corner. It flies in, does the odd loop (connect the dots),
+     leans toward your cursor, and opens when you reach for it. A click sends it off to your mail app. -->
+<a class="post" id="post" href="mailto:swastiksingh288@gmail.com" aria-label="Email Swastik at swastiksingh288@gmail.com">
+  <span class="post__shadow" aria-hidden="true"></span>
+  <span class="post__fly" aria-hidden="true">
+    <span class="post__squash">
+      <span class="post__env">
+        <svg class="post__back" viewBox="0 0 66 46"><g filter="url(#postPuff)"><rect width="66" height="46" rx="11" fill="#8E140C"/></g></svg>
+        <span class="post__letter"><b>hi!</b><i></i><i></i></span>
+        <svg class="post__pocket" viewBox="0 0 66 46"><g filter="url(#postPuff)"><path clip-path="url(#postClip)" d="M-2 5 L31.5 27.5 L-2 50 Z" fill="#CC2318"/></g><g filter="url(#postPuff)"><path clip-path="url(#postClip)" d="M68 5 L34.5 27.5 L68 50 Z" fill="#CC2318"/></g><g filter="url(#postPuff)"><path clip-path="url(#postClip)" d="M-2 49 L33 23.5 L68 49 Z" fill="#DA2C20"/></g></svg>
+        <svg class="post__flap" viewBox="0 0 66 32"><g filter="url(#postPuff)"><path d="M0 11 Q0 0 11 0 H55 Q66 0 66 11 V12 L38.6 28.6 Q33 32 27.4 28.6 L0 12 Z" fill="#E1392B"/></g></svg>
+        <svg class="post__seal" viewBox="0 0 20 20"><g filter="url(#postPuffSm)"><circle cx="10" cy="10" r="8.6" fill="#F6EEDF"/></g><text x="10.3" y="15.2" text-anchor="middle" font-family="Reenie Beanie, cursive" font-size="17" fill="#D3251B" stroke="#D3251B" stroke-width=".55" stroke-linejoin="round">S</text></svg>
+      </span>
+    </span>
+  </span>
+  <span class="post__tip" aria-hidden="true">let’s connect the dots</span>
+</a>
+<svg class="post__defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="postClip"><rect width="66" height="46" rx="11"/></clipPath>
+    <!-- inflate: blur the shape's own silhouette into a height map, light it from the top left, add a soft contact shadow -->
+    <filter id="postPuff" x="-20%" y="-20%" width="140%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="3.2" diffuseConstant="1.22" lighting-color="#fff" result="df"><feDistantLight azimuth="235" elevation="50"/></feDiffuseLighting>
+      <feSpecularLighting in="h" surfaceScale="3.2" specularConstant=".9" specularExponent="16" lighting-color="#fff" result="sp"><feDistantLight azimuth="235" elevation="40"/></feSpecularLighting>
+      <feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="1" result="shade"/>
+      <feComposite in="sp" in2="SourceAlpha" operator="in" result="gloss"/>
+      <feComposite in="gloss" in2="shade" operator="arithmetic" k2=".62" k3="1" result="lit"/>
+      <feComposite in="lit" in2="SourceAlpha" operator="in" result="body"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.4"/><feOffset dy="1.4" result="drop"/>
+      <feFlood flood-color="#4A0602" flood-opacity=".42"/><feComposite in2="drop" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="body"/></feMerge>
+    </filter>
+    <filter id="postPuffSm" x="-30%" y="-30%" width="160%" height="170%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="h"/>
+      <feDiffuseLighting in="h" surfaceScale="2.4" diffuseConstant="1.12" lighting-color="#fff" result="df"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+      <feComposite in="SourceGraphic" in2="df" operator="arithmetic" k1="1" result="shade"/>
+      <feComposite in="shade" in2="SourceAlpha" operator="in" result="body"/>
+      <feGaussianBlur in="SourceAlpha" stdDeviation=".9"/><feOffset dy="1.1" result="drop"/>
+      <feFlood flood-color="#4A0602" flood-opacity=".5"/><feComposite in2="drop" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="body"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="bars" aria-hidden="true"><i></i><i></i></div>
+
+<dialog class="term" id="term" aria-label="Console">
+  <div class="term__out mono" id="termOut" aria-live="polite"></div>
+  <form class="term__row mono" id="termForm"><label for="termIn">soos@final-cut:~$</label><input id="termIn" autocomplete="off" spellcheck="false"></form>
+</dialog>
+<p class="toast mono" id="toast" role="status" aria-live="polite"></p>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1/dist/lenis.min.js" defer></script>
+<script src="portrait-data.js" defer></script>
+<script src="ascii.js" defer></script>
+<script src="credits.js" defer></script>
+<script src="stars.js" defer></script>
+<script src="main.js" defer></script>
+</body>
 </html>
