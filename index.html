@@ -13,11 +13,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=Reenie+Beanie&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero.webp" type="image/webp">
+<link rel="preload" as="image" href="img/mood/knight-dark.webp" imagesrcset="img/mood/knight-dark.webp 1280w, img/mood/knight-dark@2x.webp 2560w" imagesizes="100vw" type="image/webp">
+<link rel="preload" as="image" href="img/mood/knight-bloom.webp" imagesrcset="img/mood/knight-bloom.webp 1280w, img/mood/knight-bloom@2x.webp 2560w" imagesizes="100vw" type="image/webp">
+<link rel="preload" as="image" href="img/mood/hands.webp" imagesrcset="img/mood/hands.webp 1280w, img/mood/hands@2x.webp 2560w" imagesizes="100vw" type="image/webp">
+<link rel="preload" as="image" href="img/mood/starry.webp" imagesrcset="img/mood/starry.webp 1280w, img/mood/starry@2x.webp 2560w" imagesizes="100vw" type="image/webp">
+<link rel="preload" as="image" href="img/mood/drive.webp" imagesrcset="img/mood/drive.webp 1280w, img/mood/drive@2x.webp 2560w" imagesizes="100vw" type="image/webp">
+<link rel="preload" as="image" href="img/mood/stage.webp" imagesrcset="img/mood/stage.webp 1280w, img/mood/stage@2x.webp 2560w" imagesizes="100vw" type="image/webp">
 <link rel="stylesheet" href="styles.css">
 <script>
   (function () {
     var d = document.documentElement; d.classList.add('js');
-    try { if (!sessionStorage.getItem('fc3-intro') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('intro-pending'); setTimeout(function () { d.classList.remove('intro-pending'); }, 4000); } } catch (e) {}
+    try { if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { d.classList.add('intro-pending'); setTimeout(function () { d.classList.remove('intro-pending'); }, 4000); } } catch (e) {}
     try { var s = JSON.parse(localStorage.getItem('fc3') || '{}');
       if (s.theme) d.dataset.theme = s.theme; if (s.grade) d.dataset.grade = s.grade;
       if (s.wdth) d.style.setProperty('--stretch', s.wdth); if (s.grain) d.dataset.grain = 'on'; if (s.bars) d.dataset.bars = 'on';
@@ -66,7 +72,7 @@
         <button class="pill" id="themeBtn" type="button" aria-pressed="false"><span class="pill__dot" aria-hidden="true"></span><span id="themeLabel">Night</span></button>
         <button class="pill" id="soundBtn" type="button" aria-pressed="false">Sound off</button>
       </div>
-      <p class="mono menu__hint">Press <kbd>`</kbd> for the console</p>
+      <p class="menu__hint"><button class="conbtn mono" type="button" data-console><span class="conbtn__k">Press <kbd>`</kbd> for the console</span><span class="conbtn__t"><span class="conbtn__p" aria-hidden="true">&gt;_</span> Open the console</span></button></p>
     </div>
   </div>
 </div>
@@ -115,7 +121,10 @@
 
 <!-- ================= LOGLINE ================= -->
 <section class="logline" aria-label="In one paragraph">
-  <p class="logline__text" id="logline">I’m a developer who edits videos, and an editor who writes code. Either way I’m making something that didn’t exist yesterday, then fiddling with it at 2&nbsp;a.m. until it <span class="hl">feels exactly right.<svg class="mark mark--under" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20 C 90 8 210 6 396 14 M 30 26 C 140 18 260 18 360 22"/></svg></span></p>
+  <!-- the sentence gets margin notes in the same red pen as the take cards -->
+  <p class="logline__aside logline__aside--a" aria-hidden="true">both of them are me<svg class="mark" viewBox="0 0 50 50"><path pathLength="1" d="M46 8 C 26 6 12 18 9 42 M 2 33 L 9 44 L 17 35"/></svg></p>
+  <p class="logline__text" id="logline">I’m a developer who edits videos, and an editor who writes code. Either way I’m making something that didn’t exist yesterday, then fiddling with it at <span class="tm">2&nbsp;a.m.<svg class="mark mark--circle" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M62 5 C 34 1 5 7 4 20 C 3 33 38 38 68 35 C 91 32 98 23 95 14 C 91 5 70 2 46 6"/></svg></span> until it <span class="hl">feels exactly right.<svg class="mark mark--under" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 20 C 90 8 210 6 396 14 M 30 26 C 140 18 260 18 360 22"/></svg></span></p>
+  <p class="logline__aside logline__aside--b" aria-hidden="true"><svg class="mark" viewBox="0 0 50 50"><path pathLength="1" d="M6 46 C 9 26 20 13 40 7 M 29 3 L 41 7 L 34 17"/></svg>it’s always 2 a.m. somewhere</p>
 </section>
 
 <!-- ================= RACK FOCUS ================= -->
@@ -123,6 +132,12 @@
   <div class="focus__side">
     <h2 class="focus__title" id="focus-title">Things I&nbsp;make</h2>
     <p>I’m more into what a tool can make than the tool itself. Lately that’s meant Django, .NET, Angular, React, Node, Postgres, Redis, Yjs and Unity, and whatever editor’s open at 2&nbsp;a.m.</p>
+    <!-- for example: a picture of whichever thing in the list is in focus (filled by main.js) -->
+    <figure class="eg" id="eg" aria-hidden="true" hidden>
+      <p class="eg__k mono">For example · <span class="eg__what">Websites</span></p>
+      <div class="eg__stage"></div>
+      <figcaption class="eg__cap"></figcaption>
+    </figure>
   </div>
   <ul class="focus__list" id="focusList">
     <li>Websites <span class="focus__see">This one, for a start</span></li>
@@ -223,14 +238,17 @@
 <section class="edits" id="edits" aria-labelledby="edits-title">
   <div class="edits__head">
     <h2 class="edits__title" id="edits-title">I edit things that aren’t code&nbsp;too.</h2>
-    <p class="edits__note">A 45-post daily run, 21&nbsp;Nov → 15&nbsp;Jan. A couple of them got away from me 😭</p>
+    <div class="edits__note">
+      <p class="run"><b class="run__n">45</b><span class="run__t">posts, one a day <span class="run__d mono">21&nbsp;Nov → 15&nbsp;Jan</span></span></p>
+      <p class="run__aside">A couple of them got away from me <span class="sob"><img src="img/emoji/sob.png" width="64" height="64" alt="😭" decoding="async"><i aria-hidden="true"></i><i aria-hidden="true"></i></span></p>
+    </div>
     <a class="btn btn--ghost" href="https://www.instagram.com/swastik.mov/">@swastik.mov <span aria-hidden="true">↗</span></a>
   </div>
   <ol class="reels">
     <li class="reel reel--1"><a href="https://www.instagram.com/reel/DSg5RsdEQIh/"><span class="reel__views"><b>149K</b> views</span><img src="img/reel-DSg5RsdEQIh.jpg" width="640" height="360" loading="lazy" alt="Reel cover: “Editing isn’t hard”, Swastik talking to camera"><span class="reel__cap mono">Post 29 · “Comment BGM.”</span></a><svg class="mark mark--circle" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M150 10 C 60 6 8 40 12 76 C 16 118 96 134 170 128 C 246 122 294 96 288 60 C 282 22 210 4 120 14"/></svg></li>
     <li class="reel reel--2"><a href="https://www.instagram.com/reel/DSTuTZjEnYl/"><span class="reel__views"><b>106K</b> views</span><img src="img/reel-DSTuTZjEnYl.jpg" width="640" height="360" loading="lazy" alt="Reel cover: “Degree I don’t enjoy”, with a giant robot"><span class="reel__cap mono">Post 24 · “I chose the hardest paths…”</span></a></li>
     <li class="reel reel--3"><a href="https://www.instagram.com/reel/DSITNz7kqA4/"><span class="reel__views"><b>24.2K</b> views</span><img src="img/reel-DSITNz7kqA4.jpg" width="640" height="360" loading="lazy" alt="Reel cover: Swastik recording to camera on the LPU campus lawn"><span class="reel__cap mono">Post 19 · “Recording outside felt…”</span></a></li>
-    <li class="reel reel--5"><a href="https://www.instagram.com/reel/DbD5Fk1N5vy/"><span class="reel__views"><b>20.3K</b> views</span><img src="img/reel-DbD5Fk1N5vy.jpg" width="360" height="640" loading="lazy" alt="Reel cover: Swastik talking to camera about voting on caste and religion"><span class="reel__cap mono">Jul 2026 · “If this offended you…”</span></a></li>
+    <li class="reel reel--5"><a href="https://www.instagram.com/reel/DbD5Fk1N5vy/"><span class="reel__views"><b>20.3K</b> views</span><img src="img/reel-DbD5Fk1N5vy.jpg" width="360" height="640" loading="lazy" alt="Reel cover: Swastik talking to camera about voting on caste and religion"><span class="reel__cap mono">Jul 2026 · “If this offended you…”</span><span class="reel__go">Watch on Instagram <span aria-hidden="true">↗</span></span></a></li>
     <li class="reel reel--4"><a href="https://www.instagram.com/reel/DSbaZczEvUy/"><span class="reel__views"><b>17.8K</b> views</span><img src="img/reel-DSbaZczEvUy.jpg" width="640" height="360" loading="lazy" alt="Reel cover: “Reason / Insecure”"><span class="reel__cap mono">Post 27 · “Filters don’t just change your face.”</span></a></li>
   </ol>
   <p class="fine mono">Views as of 4 Oct 2026 · each one opens on Instagram</p>
@@ -354,8 +372,6 @@
   <div class="dots__copy">
     <h2 class="dots__quote" id="dots-title"><em>“You can only connect the dots looking backwards.”</em></h2>
     <p class="dots__by mono">Steve Jobs, and roughly how this whole site got made</p>
-    <p class="dots__how">The portrait is 170 × 78 characters, every one on a spring. Run your cursor or finger through it, then click or tap for a shockwave.</p>
-    <button class="linkbtn mono" id="asciiCalm" type="button" aria-pressed="false">Hold still</button>
   </div>
   <div class="ascii" id="ascii" role="img" aria-label="An ASCII-art portrait of Swastik in profile, made of coloured characters."><canvas aria-hidden="true"></canvas></div>
 </section>
@@ -365,18 +381,28 @@
   <!-- end credits: it's a video editor's site, so it rolls credits -->
   <div class="foot__top">
     <p class="foot__wrap">That’s a wrap<span aria-hidden="true">.</span></p>
-    <dl class="foot__credits">
-      <div><dt>Written, cut &amp; coded by</dt><dd>Swastik</dd></div>
-      <div><dt>Typefaces</dt><dd>Archivo, Instrument Serif, Geist &amp; Reenie Beanie</dd></div>
-      <div><dt>Moving parts</dt><dd>GSAP, Lenis &amp; a lot of springs</dd></div>
-      <div><dt>Special thanks</dt><dd>You, for watching till the end</dd></div>
-    </dl>
+    <!-- the last slate of the shoot. Reach for it and the clapstick lifts; clap it and the end credits roll on a screen of their own -->
+    <button class="slate" id="rollBtn" type="button" aria-haspopup="dialog" aria-controls="credits" aria-label="Clap it to roll the credits">
+      <span class="slate__hint" aria-hidden="true">clap it to roll the credits<svg viewBox="0 0 60 40"><path d="M3 26c14-12 32-16 50-8"/><path d="M44 10l9 8-11 5"/></svg></span>
+      <span class="slate__obj" aria-hidden="true">
+        <span class="slate__stick"></span>
+        <span class="slate__bar"><span class="slate__wrap">That’s a wrap<span>.</span></span></span>
+        <span class="slate__board">
+          <span class="slate__f slate__f--prod"><i>Prod.</i><b>Final Cut</b></span>
+          <span class="slate__f"><i>Roll</i><b>credits</b></span>
+          <span class="slate__f"><i>Scene</i><b>the end</b></span>
+          <span class="slate__f"><i>Take</i><b>1</b></span>
+          <span class="slate__f slate__f--half"><i>Director</i><b>Swastik</b></span>
+          <span class="slate__f slate__f--half"><i>Starring</i><b class="slate__you">you</b></span>
+        </span>
+      </span>
+    </button>
   </div>
   <div class="foot__bar">
-    <p>© 2026 Swastik. Built by hand in Delhi, mostly at night. <span class="foot__made">Made with <span class="emo emo--heart" role="img" aria-label="love">❤️</span><span class="emo emo--brain" role="img" aria-label="brains">🧠</span> and <span class="emo emo--cc" role="img" aria-label="Claude Code"><svg viewBox="0 -1 18 11" shape-rendering="crispEdges" aria-hidden="true"><g class="cc__body"><path d="M3 0h12v2H3zM3 2h2v2H3zM6 2h6v2H6zM13 2h2v2h-2zM1 4h16v2H1zM3 6h12v2H3z"/><path class="cc__lids" d="M5 2h1v2H5zM12 2h1v2h-1z"/></g><path class="cc__leg cc__leg--a" d="M4 8h1v2H4zM13 8h1v2h-1z"/><path class="cc__leg cc__leg--b" d="M6 8h1v2H6zM11 8h1v2h-1z"/></svg></span></span></p>
+    <p class="foot__made">Made with <span class="emo emo--heart" role="img" aria-label="love"><img src="img/emoji/heart.png" width="64" height="64" alt="" decoding="async"></span><span class="emo emo--brain" role="img" aria-label="brains"><img src="img/emoji/brain.png" width="64" height="64" alt="" decoding="async"></span> and <span class="emo emo--cc" role="img" aria-label="Claude Code"><svg viewBox="0 -1 18 11" shape-rendering="crispEdges" aria-hidden="true"><g class="cc__body"><path d="M3 0h12v2H3zM3 2h2v2H3zM6 2h6v2H6zM13 2h2v2h-2zM1 4h16v2H1zM3 6h12v2H3z"/><path class="cc__lids" d="M5 2h1v2H5zM12 2h1v2h-1z"/></g><path class="cc__leg cc__leg--a" d="M4 8h1v2H4zM13 8h1v2h-1z"/><path class="cc__leg cc__leg--b" d="M6 8h1v2H6zM11 8h1v2h-1z"/></svg></span></p>
     <div class="foot__end">
-      <p class="mono">Press <kbd>`</kbd> for the console</p>
-      <a href="#top">Back to the top <span aria-hidden="true">↑</span></a>
+      <button class="conbtn mono" type="button" data-console><span class="conbtn__k">Press <kbd>`</kbd> for the console</span><span class="conbtn__t"><span class="conbtn__p" aria-hidden="true">&gt;_</span> Open the console</span></button>
+      <p class="foot__c">© 2026 Swastik. Built by hand in Delhi, mostly at night.</p>
     </div>
   </div>
 </footer>
@@ -430,8 +456,73 @@
 <div class="bars" aria-hidden="true"><i></i><i></i></div>
 
 <dialog class="term" id="term" aria-label="Console">
-  <div class="term__out mono" id="termOut" aria-live="polite"></div>
-  <form class="term__row mono" id="termForm"><label for="termIn">soos@final-cut:~$</label><input id="termIn" autocomplete="off" spellcheck="false"></form>
+  <button class="term__x" type="button" aria-label="Close the console"><span aria-hidden="true">×</span></button>
+  <div class="term__out mono" id="termOut" aria-live="polite" data-lenis-prevent></div>
+  <form class="term__row mono" id="termForm"><label for="termIn">soos@final-cut:~$</label><input id="termIn" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></form>
+  <div class="term__chips mono" aria-label="Commands to try"><button type="button" data-cmd="help">help</button><button type="button" data-cmd="whoami">whoami</button><button type="button" data-cmd="ls">ls</button><button type="button" data-cmd="cat takes">cat takes</button><button type="button" data-cmd="grade noir">grade noir</button><button type="button" data-cmd="theme">theme</button><button type="button" data-cmd="soos">soos</button><button type="button" data-cmd="cv">cv</button><button type="button" data-cmd="hire">hire</button></div>
+</dialog>
+<!-- the end credits, on a screen of their own: they roll like the end of a film, hold on the one name that
+     matters, then there is a post-credits scene. #credits links straight here. -->
+<dialog class="roll" id="credits" aria-labelledby="rollTitle">
+  <div class="roll__sky" aria-hidden="true"></div>
+  <div class="roll__view" data-lenis-prevent tabindex="-1">
+    <div class="roll__crawl">
+      <header class="roll__open">
+        <p class="roll__k mono">Swastik presents</p>
+        <h2 class="roll__title" id="rollTitle">Final Cut</h2>
+        <p class="roll__sub">the end credits</p>
+      </header>
+      <dl class="roll__list">
+        <div><dt>Written, cut &amp; coded by</dt><dd>Swastik</dd></div>
+        <div><dt>Directed by</dt><dd>Also Swastik</dd></div>
+        <div><dt>Everything else</dt><dd>Still Swastik</dd></div>
+      </dl>
+      <h3 class="roll__h mono">The takes</h3>
+      <dl class="roll__list">
+        <div><dt>Take 01</dt><dd>Dispatchly</dd></div>
+        <div><dt>Take 02</dt><dd>LPU Reserve</dd></div>
+        <div><dt>Take 03</dt><dd>SyncSpace</dd></div>
+      </dl>
+      <h3 class="roll__h mono">The B-sides</h3>
+      <dl class="roll__list">
+        <div><dt>SaaS billing</dt><dd>Tenora</dd></div>
+        <div><dt>Volcano rally</dt><dd>CinderPass</dd></div>
+        <div><dt>Scam shield</dt><dd>Saath <span lang="hi">साथ</span></dd></div>
+      </dl>
+      <h3 class="roll__h mono">The edits</h3>
+      <dl class="roll__list">
+        <div><dt>Posted</dt><dd>45 edits, one a day</dd></div>
+        <div><dt>Most watched</dt><dd>149K views on one reel</dd></div>
+        <div><dt>Channel</dt><dd>@swastik.mov</dd></div>
+      </dl>
+      <h3 class="roll__h mono">Behind the scenes</h3>
+      <dl class="roll__list">
+        <div><dt>Typefaces</dt><dd><span>Archivo</span><span>Instrument Serif</span><span>Geist</span><span>Reenie Beanie</span></dd></div>
+        <div><dt>Moving parts</dt><dd><span>GSAP</span><span>Lenis</span><span>A lot of springs</span></dd></div>
+        <div><dt>The portrait</dt><dd>170 × 78 characters, each on a spring</dd></div>
+        <div><dt>The night sky</dt><dd>Drawn in characters too</dd></div>
+        <div><dt>Made with</dt><dd>Love, brains &amp; Claude Code</dd></div>
+        <div><dt>Shot on location</dt><dd>Delhi, mostly at night</dd></div>
+      </dl>
+      <p class="roll__fine mono">No frameworks were harmed in the making of this website.</p>
+      <section class="roll__you" aria-label="Special thanks">
+        <p class="roll__k mono">Special thanks</p>
+        <p class="roll__name">You</p>
+        <p class="roll__for">for watching till the end</p>
+        <p class="roll__note">Not everyone stays for the credits. You did, and that means a lot.</p>
+      </section>
+      <section class="roll__post" aria-label="Post-credits scene">
+        <p class="roll__k mono"><span class="roll__dot" aria-hidden="true"></span>Post-credits scene</p>
+        <p class="roll__ask">Still here? Then we should probably make something together.</p>
+        <div class="roll__acts"><a class="roll__hi" href="#contact">Say hi <span aria-hidden="true">→</span></a><button class="roll__again" type="button">Watch it again</button></div>
+      </section>
+    </div>
+  </div>
+  <div class="roll__bar">
+    <p class="roll__tag mono"><span class="roll__dot" aria-hidden="true"></span>End credits</p>
+    <div class="roll__ctl"><button class="roll__skip mono" type="button">Skip to the end</button><button class="roll__x" type="button" aria-label="Close the credits"><span aria-hidden="true">×</span></button></div>
+  </div>
+  <div class="roll__scrub" aria-hidden="true"><i></i></div>
 </dialog>
 <p class="toast mono" id="toast" role="status" aria-live="polite"></p>
 

@@ -102,7 +102,6 @@ async function openPage(http0, url, { width = 1440, height = 900, mobile = false
   await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: dpr, mobile });
   if (mobile) await send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: reducedMotion ? 'reduce' : 'no-preference' }] });
-  if (skipIntro) await send('Page.addScriptToEvaluateOnNewDocument', { source: "try { sessionStorage.setItem('fc3-intro', '1') } catch (e) {}" });
   const loaded = once('Page.loadEventFired');
   await send('Page.navigate', { url });
   await Promise.race([loaded, sleep(15000)]);
@@ -110,6 +109,7 @@ async function openPage(http0, url, { width = 1440, height = 900, mobile = false
 
   const page = {
     problems,
+    send, // raw CDP, for input the helpers do not cover (e.g. a hover)
     async eval(expression) {
       const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
       if (r.exceptionDetails) throw new Error('eval failed: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
@@ -140,5 +140,10 @@ async function openPage(http0, url, { width = 1440, height = 900, mobile = false
     url: () => page.eval('location.href'),
     async close() { try { await fetch(`${http0}/json/close/${target.id}`); } catch {} ws.close(); }
   };
+  // the cold open plays on every load: skip it the way a visitor would (Escape), and wait until it has lifted
+  if (skipIntro) {
+    const covered = () => page.eval(`document.documentElement.classList.contains('intro-pending') || !!document.querySelector('.intro')`);
+    for (let i = 0; i < 30 && await covered(); i++) { await page.key('Escape'); await sleep(250); }
+  }
   return page;
 }

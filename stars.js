@@ -8,7 +8,7 @@
   if (!dots) return;
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const portrait = document.getElementById('ascii');
-  const QUIET = [...document.querySelectorAll('.dots__by, .dots__how, .linkbtn, .foot__credits, .foot__bar')];
+  const QUIET = [...document.querySelectorAll('.dots__by, .linkbtn, .slate, .foot__bar')];
   const FONT = '"Geist Mono", ui-monospace, Consolas, monospace';
   const cv = document.createElement('canvas');
   cv.className = 'sky'; cv.setAttribute('aria-hidden', 'true');

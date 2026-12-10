@@ -10,6 +10,7 @@ const PAGES = ['/', '/cv/', '/cv', '/resume/', '/resume'];
 const DESKTOP = { width: 1440, height: 900 }, PHONE = { width: 390, height: 844, mobile: true, dpr: 2 };
 const SITE_FILES = ['index.html', 'cv/index.html', 'resume/index.html', 'styles.css', 'cv/cv.css', 'main.js', 'cv/cv.js', 'ascii.js', 'stars.js', 'credits.js'];
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const innerHeightTol = h => h * .06;
 const clean = p => p.problems.exceptions.concat(p.problems.console, p.problems.requests.filter(r => !/favicon\.ico/.test(r)));
 
 let server, browser;
@@ -84,6 +85,12 @@ describe('home', () => {
       for (let i = 0; i < 40 && pending; i++) { await page.wait(250); pending = await page.eval(`document.documentElement.classList.contains('intro-pending') || !!document.querySelector('.intro')`); }
       assert.equal(pending, false, 'the intro is still covering the page after 10s');
       assert.deepEqual(clean(page), []);
+      // and it plays again on a reload, mood pictures and all
+      await page.eval('location.reload()'); await page.wait(1200);
+      let seen = null;
+      for (let i = 0; i < 16 && !seen; i++) { await page.wait(250); seen = await page.eval(`(() => { const p = [...document.querySelectorAll('.intro__shot')]; return p.length ? p.map(i => i.complete && i.naturalWidth > 0) : null; })()`); }
+      assert.ok(seen, 'no intro on reload');
+      assert.ok(seen.length >= 4 && seen.every(Boolean), 'a mood picture did not load');
     } finally { await page.close(); }
   });
 
@@ -145,13 +152,43 @@ describe('home', () => {
     } finally { await page.close(); }
   });
 
-  it('the footer credits type in and end up reading the real names', async () => {
+  it('on a phone the console opens from its button and the chips answer', async () => {
+    const page = await browser.open(server.base + '/', PHONE);
+    try {
+      await page.wait(1500);
+      await page.click('.foot__bar [data-console]'); await page.wait(600);
+      assert.ok(await page.eval(`document.querySelector('#term').open`), 'console did not open on tap');
+      await page.click('#term [data-cmd="whoami"]'); await page.wait(400);
+      assert.match(await page.eval(`document.querySelector('#termOut').textContent`), /Night owl/, 'whoami chip printed nothing');
+      assert.deepEqual(clean(page), []);
+    } finally { await page.close(); }
+  });
+
+  // the slate at the end of the footer: clap it and the end credits roll on a screen of their own; Escape and the back button bring you home
+  it('clapping the slate rolls the credits, and Escape brings you back', async () => {
     const page = await browser.open(server.base + '/', DESKTOP);
     try {
-      await page.eval('window.scrollTo(0, document.documentElement.scrollHeight)'); await page.wait(6000);
-      const shown = await page.eval(`[...document.querySelectorAll('.credit-tt')].map(e => e.textContent)`);
-      const real = await page.eval(`[...document.querySelectorAll('.credit-sr')].map(e => e.textContent)`);
-      assert.equal(shown.length, 4); assert.deepEqual(shown, real);
+      await page.eval('window.scrollTo(0, document.documentElement.scrollHeight)'); await page.wait(1200);
+      await page.click('#rollBtn'); await page.wait(150);
+      assert.ok(await page.eval(`document.querySelector('#rollBtn').classList.contains('is-clap')`), 'the clapstick did not come down');
+      await page.wait(900);
+      assert.ok(await page.eval(`document.querySelector('#credits').open`), 'the credits did not open');
+      assert.equal(await page.eval('location.hash'), '#credits');
+      const t0 = await page.eval(`document.querySelector('.roll__view').scrollTop`);
+      await page.wait(2500);
+      assert.ok(await page.eval(`document.querySelector('.roll__view').scrollTop`) > t0, 'the credits are not rolling');
+      await page.key('Escape'); await page.wait(1400);
+      assert.equal(await page.eval(`document.querySelector('#credits').open`), false, 'Escape did not close the credits');
+      assert.equal(await page.eval('location.hash'), '', 'the #credits hash stayed behind');
+      assert.deepEqual(clean(page), []);
+    } finally { await page.close(); }
+  });
+
+  it('a #credits link opens straight onto the credits', async () => {
+    const page = await browser.open(server.base + '/#credits', DESKTOP);
+    try {
+      await page.wait(1800);
+      assert.ok(await page.eval(`document.querySelector('#credits').open`), '#credits did not open the roll');
     } finally { await page.close(); }
   });
 
@@ -162,10 +199,58 @@ describe('home', () => {
         await page.eval('window.scrollTo(0, document.documentElement.scrollHeight)'); await page.wait(1200);
         const r = await page.eval(`(() => { const nav = document.querySelector('.nav').getBoundingClientRect().bottom, a = document.querySelector('#ascii').getBoundingClientRect(),
           q = document.querySelector('.dots__copy').getBoundingClientRect(), wrap = document.querySelector('.foot__wrap').getBoundingClientRect(), bar = document.querySelector('.foot__bar').getBoundingClientRect();
-          return { portraitTop: a.top - nav, quoteToWrap: wrap.top - q.bottom, barBottom: innerHeight - bar.bottom }; })()`);
+          s = document.querySelector('.slate__obj').getBoundingClientRect();
+          return { portraitTop: a.top - nav, quoteToWrap: wrap.top - q.bottom, quoteToSlate: s.top - q.bottom, slateIn: s.left >= 0 && s.right <= innerWidth, barBottom: innerHeight - bar.bottom }; })()`);
         assert.ok(r.portraitTop >= 0, `the portrait's head is ${-r.portraitTop}px under the nav`);
         assert.ok(r.quoteToWrap >= 0, `"That's a wrap" overlaps the quote by ${-r.quoteToWrap}px`);
+        assert.ok(r.quoteToSlate >= 0, `the slate overlaps the quote by ${-r.quoteToSlate}px`);
+        assert.ok(r.slateIn, 'the slate runs off the side');
         assert.ok(r.barBottom >= 0, 'the bottom bar is cut off');
+      } finally { await page.close(); }
+    });
+  }
+
+  for (const [w, h, mobile] of [[1440, 900], [1024, 768], [768, 1024, true], [430, 932, true], [393, 659, true], [360, 640, true], [320, 568, true]]) {
+    it(`at ${w}x${h} every scene name in the menu fits on screen`, async () => {
+      const page = await browser.open(server.base + '/', { width: w, height: h, mobile: !!mobile });
+      try {
+        await page.wait(2000); await page.click('#menuBtn'); await page.wait(1300);
+        const cut = await page.eval(`[...document.querySelectorAll('.menu__list b')].filter(b => b.getBoundingClientRect().right > Math.min(innerWidth, b.closest('li').getBoundingClientRect().right) + 1).map(b => b.textContent)`);
+        assert.deepEqual(cut, [], `cut off: ${cut.join(', ')}`);
+      } finally { await page.close(); }
+    });
+  }
+
+  it('the nav is clear over the hero, glass once scrolled, and clear again back at the top', async () => {
+    const page = await browser.open(server.base + '/', PHONE);
+    try {
+      await page.wait(2000);
+      const look = () => page.eval(`(() => { const s = getComputedStyle(document.querySelector('#nav')); return { blur: s.backdropFilter || s.webkitBackdropFilter, bg: s.backgroundColor }; })()`);
+      const clear = await look();
+      assert.match(clear.blur, /blur\(0px\)|none/, `blurred at the top: ${clear.blur}`);
+      await page.eval('scrollTo(0, innerHeight * 1.5)'); await page.wait(1200);
+      const glass = await look();
+      assert.match(glass.blur, /blur\(16px\)/, `not glass once scrolled: ${glass.blur}`);
+      assert.notEqual(glass.bg, clear.bg);
+      await page.eval('scrollTo(0, 0)'); await page.wait(1200);
+      assert.match((await look()).blur, /blur\(0px\)|none/, 'still glass back on the hero');
+    } finally { await page.close(); }
+  });
+
+  // the logline's margin notes, at every size
+  for (const [w, h, mobile] of [[1920, 1080], [1440, 900], [753, 860], [390, 844, true]]) {
+    it(`at ${w}x${h} the logline notes are drawn, on screen`, async () => {
+      const page = await browser.open(server.base + '/', { width: w, height: h, mobile: !!mobile });
+      try {
+        await page.wait(1500);
+        const y = await page.eval(`(() => { const s = document.querySelector('.logline'); return s.getBoundingClientRect().top + scrollY + s.offsetHeight * .45 - innerHeight / 2; })()`);
+        await page.eval(`scrollTo(0, ${Math.round(y)})`); await page.wait(600);
+        // the second note waits for the underline, which draws once the whole sentence has lit: read on until it does
+        for (let i = 0; i < 12 && !(await page.eval(`document.querySelector('.logline').classList.contains('is-drawn')`)); i++) { await page.eval('scrollBy(0, innerHeight * .1)'); await page.wait(250); }
+        await page.wait(1600);
+        const r = await page.eval(`[...document.querySelectorAll('.logline__aside, .logline .mark--circle')].map(e => { const b = e.getBoundingClientRect(), s = getComputedStyle(e);
+          return { shown: s.display !== 'none' && +s.opacity > .9, inside: b.left >= -1 && b.right <= innerWidth + 1 }; })`);
+        r.forEach((n, i) => { assert.ok(n.shown, `note ${i + 1} never showed`); assert.ok(n.inside, `note ${i + 1} runs off the side`); });
       } finally { await page.close(); }
     });
   }
@@ -184,7 +269,7 @@ describe('home', () => {
   });
 
   // the takes: dealt across the title on desktop (the default), one deck under the title on tablets and phones
-  for (const [w, h, mobile] of [[1440, 900], [1920, 1080], [1024, 768], [768, 1024, true], [390, 844, true], [360, 640, true], [430, 932, true]]) {
+  for (const [w, h, mobile] of [[1440, 900], [1270, 670], [1920, 1080], [1024, 768], [768, 1024, true], [390, 844, true], [360, 640, true], [430, 932, true]]) {
     it(`at ${w}x${h} all three takes land on screen and the title still reads`, async () => {
       const page = await browser.open(server.base + '/', { width: w, height: h, mobile: !!mobile });
       try {
@@ -248,10 +333,89 @@ describe('home', () => {
     const page = await browser.open(server.base + '/', { ...DESKTOP, reducedMotion: true, skipIntro: false });
     try {
       await page.scrollThrough();
-      const hidden = await page.eval(`[...document.querySelectorAll('h1, h2, .reel, .credit-tt')].filter(e => +getComputedStyle(e).opacity < .99).map(e => e.className || e.tagName)`);
+      const hidden = await page.eval(`[...document.querySelectorAll('h1, h2, .reel, .foot__wrap, .slate__obj')].filter(e => +getComputedStyle(e).opacity < .99).map(e => e.className || e.tagName)`);
       assert.deepEqual(hidden, []);
-      assert.equal(await page.eval(`document.querySelector('.credit-tt').textContent`), await page.eval(`document.querySelector('.credit-sr').textContent`));
+      // no clap under reduced motion: the slate opens the credits at once, as a page to scroll
+      await page.click('#rollBtn'); await page.wait(500);
+      assert.ok(await page.eval(`document.querySelector('#credits').open`), 'the credits did not open');
+      assert.equal(await page.eval(`document.querySelector('#rollBtn').classList.contains('is-clap')`), false);
       assert.deepEqual(clean(page), []);
+    } finally { await page.close(); }
+  });
+
+  it('the edits note shows the run as a number and the 😭 as Apple\'s art, which sobs on hover', async () => {
+    const page = await browser.open(server.base + '/', DESKTOP);
+    try {
+      await page.eval(`document.querySelector('.edits').scrollIntoView()`); await page.wait(1200);
+      const r = await page.eval(`(() => { const n = document.querySelector('.edits__note'), i = n.querySelector('.sob img');
+        return { n: n.querySelector('.run__n')?.textContent, raw: /\\u{1F62D}/u.test(n.textContent), src: i?.getAttribute('src'), alt: i?.alt, w: i?.naturalWidth || 0 }; })()`);
+      assert.equal(r.n, '45');
+      assert.equal(r.raw, false, 'the crying face is still a system emoji');
+      assert.match(r.src, /img\/emoji\/sob\.png$/); assert.equal(r.alt, '😭'); assert.ok(r.w > 0, 'emoji image did not load');
+      const b = await page.eval(`(() => { const r = document.querySelector('.run__aside').getBoundingClientRect(); return { x: r.left + 20, y: r.top + r.height / 2 }; })()`);
+      await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: b.x, y: b.y }); await page.wait(400);
+      assert.match(await page.eval(`getComputedStyle(document.querySelector('.sob img')).animationName`), /sob/);
+    } finally { await page.close(); }
+  });
+
+  it('desktop: the left column of "Things I make" shows an example of the thing in focus', async () => {
+    const page = await browser.open(server.base + '/', DESKTOP);
+    try {
+      await page.wait(1500);
+      const at = async i => {
+        await page.eval(`(() => { const li = document.querySelectorAll('#focusList li')[${i}]; scrollTo(0, li.getBoundingClientRect().top + scrollY + li.offsetHeight / 2 - innerHeight / 2); })()`);
+        await page.wait(900);
+        return page.eval(`(() => { const eg = document.querySelector('#eg'), on = eg.querySelector('.eg__stage > .is-on'), b = eg.getBoundingClientRect();
+          return { what: eg.querySelector('.eg__what').textContent, cap: eg.querySelector('.eg__cap').textContent, on: on ? (on.tagName === 'IMG' ? on.getAttribute('src') : on.className) : '',
+            sharp: document.querySelector('#focusList li.is-sharp')?.firstChild.textContent.trim(), inView: b.top >= 0 && b.bottom <= innerHeight, h: on ? on.getBoundingClientRect().height : 0 }; })()`);
+      };
+      const want = [['Web apps', /take__screen--map/], ['Video edits', /reel-DSg5RsdEQIh/], ['Games, sometimes', /eg__card/]];
+      for (const [i, [name, re]] of [[1, want[0]], [5, want[1]], [7, want[2]]]) {
+        const r = await at(i);
+        assert.equal(r.sharp, name); assert.equal(r.what, name, `label says ${r.what}`);
+        assert.match(r.on, re); assert.ok(r.cap.length > 5, 'no caption'); assert.ok(r.inView, 'example is off screen'); assert.ok(r.h > 120, `example is ${r.h}px tall`);
+      }
+      const ids = await page.eval(`document.querySelectorAll('#eg [id]').length`);
+      assert.equal(ids, 0, 'cloned screens kept their ids');
+    } finally { await page.close(); }
+    const phone = await browser.open(server.base + '/', PHONE);
+    try { assert.equal(await phone.eval(`getComputedStyle(document.querySelector('#eg')).display`), 'none'); } finally { await phone.close(); }
+  });
+
+  it('phone and tablet: one-column sections are centred', async () => {
+    for (const vp of [{ width: 754, height: 1240, mobile: true }, PHONE]) {
+      const page = await browser.open(server.base + '/', vp);
+      try {
+        await page.wait(1500);
+        const r = await page.eval(`['.focus__title', '.focus__side p', '#focusList li', '.edits__title', '.run', '.off__title', '.play__title', '.hero__lede']
+          .map(s => { const b = document.querySelector(s).getBoundingClientRect(), t = document.querySelector(s); const rr = document.createRange(); rr.selectNodeContents(t); const c = rr.getBoundingClientRect(); return [s, Math.round(c.left + c.width / 2 - innerWidth / 2)]; })`);
+        for (const [sel, off] of r) assert.ok(Math.abs(off) <= 14, `${sel} sits ${off}px off centre at ${vp.width}px`);
+      } finally { await page.close(); }
+    }
+  });
+
+  it('phone: the takes stage holds with CSS sticky (no JS pin), and the title starts mid-screen', async () => {
+    const page = await browser.open(server.base + '/', PHONE);
+    try {
+      await page.wait(1500);
+      const r0 = await page.eval(`(() => { const t = document.querySelector('.takes__track'); scrollTo(0, t.getBoundingClientRect().top + scrollY + 4); return { spacer: document.querySelectorAll('.pin-spacer').length, pos: getComputedStyle(document.querySelector('#takesPin')).position }; })()`);
+      assert.equal(r0.spacer, 0); assert.equal(r0.pos, 'sticky');
+      await page.wait(1200);
+      const mid = await page.eval(`(() => { const b = document.querySelector('.takes__title').getBoundingClientRect(); return b.top + b.height / 2 - innerHeight / 2; })()`);
+      assert.ok(Math.abs(mid) < innerHeightTol(844), `title is ${Math.round(mid)}px from the middle at the start`);
+    } finally { await page.close(); }
+  });
+
+  it('touch screens: the rack focus is a fade only (no per-frame blur), and an address-bar resize does not re-measure', async () => {
+    const page = await browser.open(server.base + '/', PHONE);
+    try {
+      await page.wait(1500);
+      assert.equal(await page.eval(`matchMedia('(pointer: coarse)').matches`), true, 'emulated phone is not a touch screen');
+      await page.eval(`document.querySelector('.focus').scrollIntoView()`); await page.wait(800);
+      const f = await page.eval(`[...document.querySelectorAll('#focusList li')].map(li => getComputedStyle(li).filter)`);
+      assert.ok(f.every(x => x === 'none'), `blur on touch: ${f}`);
+      const n = await page.eval(`new Promise(res => { let n = 0; const h = () => n++; ScrollTrigger.addEventListener('refreshInit', h); dispatchEvent(new Event('resize')); setTimeout(() => { ScrollTrigger.removeEventListener('refreshInit', h); res(n); }, 600); })`);
+      assert.equal(n, 0, 'a height-only resize re-measured every scroll scene');
     } finally { await page.close(); }
   });
 });

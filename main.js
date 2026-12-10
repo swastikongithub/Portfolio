@@ -10,7 +10,12 @@
 
   /* ---------- smooth scroll ---------- */
   let lenis = null;
-  if (hasGSAP) gsap.registerPlugin(ScrollTrigger);
+  if (hasGSAP) {
+    gsap.registerPlugin(ScrollTrigger);
+    // on phones the address bar slides in and out as you scroll, resizing the viewport each time. Re-measuring every
+    // scene on each of those is what made the scroll jolt, so only a real width change re-measures.
+    ScrollTrigger.config({ ignoreMobileResize: true });
+  }
   if (!RM && window.Lenis && hasGSAP) {
     lenis = new Lenis({ lerp: .11, wheelMultiplier: 1 });
     lenis.on('scroll', ScrollTrigger.update);
@@ -20,7 +25,7 @@
     const el = typeof target === 'string' ? $(target) : target; if (!el) return;
     if (lenis) lenis.scrollTo(el, { offset: 0, duration: 1.2 }); else el.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' });
   }
-  $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  $$('a[href^="#"]:not(.roll a)').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href'); if (id.length < 2) return; const el = $(id); if (!el) return;
     e.preventDefault(); history.replaceState(null, '', id);
     if (menuOpen) { closeMenu(false); if (lenis) { lenis.start(); lenis.scrollTo(el, { immediate: true, force: true }); } else el.scrollIntoView(); }
@@ -41,7 +46,9 @@
   }
   const soundBtn = $('#soundBtn');
   soundBtn.addEventListener('click', () => { soundOn = !soundOn; soundBtn.setAttribute('aria-pressed', soundOn); soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off'; tick(2400); });
-  d.addEventListener('click', e => { if (e.target.closest('button, a')) tick(); });
+  d.addEventListener('click', e => { if (e.target.closest('button, a') && !e.target.closest('#rollBtn')) tick(); });
+  // the slate: wood on wood, a sharp low crack with a bright edge on it
+  d.addEventListener('roll:clap', () => { tick(900, .08, .2); tick(3600, .025, .07); });
 
   /* ---------- toast ---------- */
   const toast = $('#toast'); let tt;
@@ -148,10 +155,42 @@
     };
     walk(logline);
   })();
-  const hl = $('.hl');
+  const hl = $('.hl'), loglineSec = logline.parentElement;
 
   /* ---------- FOCUS list ---------- */
   const focusItems = $$('#focusList li');
+  // for example: under the intro (desktop), a picture of the thing in focus. Project shots reuse the takes' own screens.
+  const eg = $('#eg');
+  const showEg = eg && (() => {
+    const stage = $('.eg__stage', eg), what = $('.eg__what', eg), cap = $('.eg__cap', eg);
+    const img = (src, pos) => { const i = d.createElement('img'); i.src = src; i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; if (pos) i.style.objectPosition = pos; return i; };
+    const screen = sel => { const c = $(sel).cloneNode(true); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); return c; };
+    const card = (b, t) => { const c = d.createElement('div'); c.className = 'eg__card'; c.innerHTML = '<b></b><span></span>'; c.firstChild.textContent = b; c.lastChild.textContent = t; return c; };
+    const views = [
+      [() => img('img/eg-site.webp'), 'This one. You’re on it.'],
+      [() => screen('.take--a .take__screen'), 'Dispatchly: live delivery tracking'],
+      [() => screen('.take--b .take__screen'), 'LPU Reserve: no double bookings'],
+      [() => screen('.take--c .take__screen'), 'SyncSpace: two people, one doc'],
+      [() => img('img/frame-2568-900.webp', '50% 62%'), 'The Playground, further down'],
+      [() => img('img/reel-DSg5RsdEQIh.jpg'), '149K views on this one'],
+      [() => img('img/reel-DbD5Fk1N5vy.jpg', '50% 48%'), '@swastik.mov on Instagram'],
+      [() => card('CinderPass', 'A rally through a generated volcano · Unity 6'), 'In the B-sides, below the takes'],
+    ];
+    const made = [];
+    let cur = -1;
+    eg.hidden = false;
+    eg.addEventListener('click', () => { const a = focusItems[cur] && focusItems[cur].querySelector('a'); if (a) a.click(); else if (cur === 7) goTo('.bsides'); });
+    focusItems.forEach((li, i) => li.addEventListener('pointerenter', () => show(i)));
+    function show(i) {
+      if (i === cur || !views[i]) return; cur = i;
+      if (!made[i]) { made[i] = views[i][0](); stage.append(made[i]); void made[i].offsetWidth; }
+      made.forEach((m, k) => m && m.classList.toggle('is-on', k === i));
+      what.textContent = focusItems[i].firstChild.textContent.trim();
+      cap.textContent = views[i][1];
+    }
+    show(0);
+    return show;
+  })();
 
   /* ---------- MAIL: a puffy envelope that lives in the corner ----------
      It flies in once you start scrolling and lands with a squash. Every so often it takes a lap and leaves a trail of
@@ -354,7 +393,7 @@
         else flyPath('back', () => { land(.9); idle(); });
       };
       // the contact section counts once it's well on screen; the footer as soon as any of it shows,
-      // or the envelope would land on "Back to the top"
+      // or the envelope would land on the small print
       const contact = $('#contact'), foot = $('.foot');
       if (contact) new IntersectionObserver(seen, { rootMargin: '0px 0px -25% 0px' }).observe(contact);
       if (foot) new IntersectionObserver(seen).observe(foot);
@@ -375,26 +414,34 @@
     }).observe(html, { attributes: true, attributeFilter: ['data-bars'] });
   })();
 
+  const COARSE = matchMedia('(pointer: coarse)').matches;
+  // a style is only written when its value changes, so a still part of the page costs nothing while you scroll
+  const setVar = (el, k, v) => { const c = el._v || (el._v = {}); if (c[k] !== v) { c[k] = v; el.style.setProperty(k, v); } };
   function onScrollFrame() {
     const vh = innerHeight;
-    if (!RM) {
-      // logline
-      const r = logline.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
-      const lit = p * words.length * 1.08;
-      words.forEach((w, i) => w.style.setProperty('--o', Math.max(.14, Math.min(1, lit - i + 1)).toFixed(2)));
-      if (p > .9) hl.classList.add('is-drawn');
-      // focus
-      let best = 1e9, bi = 0;
-      focusItems.forEach((li, i) => {
-        const b = li.getBoundingClientRect(), c = b.top + b.height / 2, dist = Math.abs(c - vh * .5) / (vh * .5);
-        li.style.setProperty('--b', Math.min(dist * 9, 9).toFixed(1) + 'px');
-        li.style.setProperty('--o', Math.max(.18, 1 - dist * .8).toFixed(2));
-        if (dist < best) { best = dist; bi = i; }
-      });
-      focusItems.forEach((li, i) => li.classList.toggle('is-sharp', i === bi && best < .25));
-    }
-    navState();
+    if (RM) { navState(); return; }
+    // read: every measurement first...
+    const r = logline.getBoundingClientRect();
+    const dists = focusItems.map(li => { const b = li.getBoundingClientRect(); return Math.abs(b.top + b.height / 2 - vh * .5) / (vh * .5); });
+    const nr = navRead();
+    // ...then write
+    // logline
+    const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
+    const lit = p * words.length * 1.08;
+    words.forEach((w, i) => setVar(w, '--o', Math.max(.14, Math.min(1, lit - i + 1)).toFixed(2)));
+    if (p > .2) loglineSec.classList.add('is-a');
+    if (p > .9) { hl.classList.add('is-drawn'); loglineSec.classList.add('is-drawn'); }
+    // focus
+    let best = 1e9, bi = 0;
+    dists.forEach((dist, i) => { if (dist < best) { best = dist; bi = i; } });
+    focusItems.forEach((li, i) => {
+      const dist = dists[i];
+      if (!COARSE) setVar(li, '--b', Math.min(dist * 9, 9).toFixed(1) + 'px');
+      setVar(li, '--o', Math.max(.18, 1 - dist * .8).toFixed(2));
+      li.classList.toggle('is-sharp', i === bi && best < .25);
+    });
+    if (best < .25 && showEg) showEg(bi);
+    navState(nr);
   }
 
   /* ---------- nav: scrolled / dark / current / timecode ---------- */
@@ -403,13 +450,23 @@
   const navLinks = $$('.menu__list a[href^="#"]').map(a => [a, $(a.getAttribute('href'))]);
   const RUNTIME = 194; // 3:14
   const fmt = s => { const f = Math.floor((s % 1) * 24), t = Math.floor(s); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60, f].map(v => String(v).padStart(2, '0')).join(':'); };
-  function navState() {
-    const y = scrollY, mid = 32;
-    nav.classList.toggle('is-scrolled', y > 40);
-    nav.classList.toggle('is-dark', darkSecs.some(s => { const b = s.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; }));
+  // reads (layout) and writes (styles) are kept apart so a scroll frame never forces a second layout
+  function navRead() {
+    const mid = 32, y = scrollY;
+    const dark = darkSecs.some(s => { const b = s.getBoundingClientRect(); return b.top <= mid && b.bottom > mid; });
     let cur = null; navLinks.forEach(([a, s]) => { if (!s) return; const b = s.getBoundingClientRect(); if (b.top <= innerHeight * .4 && b.bottom > innerHeight * .4) cur = a; });
+    return { y, dark, cur, max: d.documentElement.scrollHeight - innerHeight };
+  }
+  let lastGlass = '';
+  function navState(r = navRead()) {
+    const { y, cur, max } = r;
+    nav.classList.toggle('is-scrolled', y > 40);
+    // the bar turns to glass over the first ~60% of a screen of scrolling, and clears again back on the hero
+    const g = Math.min(1, Math.max(0, (y - 20) / (innerHeight * .6))).toFixed(2);
+    if (g !== lastGlass) { lastGlass = g; nav.style.setProperty('--glass', g); }
+    nav.classList.toggle('is-dark', r.dark);
     navLinks.forEach(([a]) => a === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
-    const max = d.documentElement.scrollHeight - innerHeight; tc.textContent = fmt(RUNTIME * (max > 0 ? y / max : 0));
+    const t = fmt(RUNTIME * (max > 0 ? y / max : 0)); if (tc.textContent !== t) tc.textContent = t;
   }
   let ticking = false;
   const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; onScrollFrame(); }); } };
@@ -424,11 +481,14 @@
     // new print landing on the last. Too short for a whole print (landscape phones): the plain list, cards fade up.
     const deal = deck => {
       pin.classList.add('has-deal'); pin.classList.toggle('is-deck', deck);
+      // the stage holds still with CSS sticky inside a tall track: the browser keeps it steady, even on a phone
+      const track = d.createElement('div'); track.className = 'takes__track'; track.classList.toggle('is-deck', deck);
+      pin.before(track); track.append(pin);
       const visible = cards.filter(c => getComputedStyle(c).display !== 'none');
       // the deck shrinks as one so the tallest print fits between the nav and the hint, with the title showing round it
       const fit = () => {
-        if (!deck) return;
-        visible.forEach(c => { c.style.scale = ''; });
+        visible.forEach(c => { c.style.scale = ''; c.style.top = ''; });
+        if (!deck) { spread(); return; }
         const nav = parseFloat(getComputedStyle(html).getPropertyValue('--navh')) || 60;
         // on a phone the title sits up top and the deck may only cover its lower part, so the headline still reads
         const room = matchMedia('(max-width: 760px)').matches
@@ -437,15 +497,38 @@
         const s = Math.min(1, room / Math.max(...visible.map(c => c.offsetHeight)));
         visible.forEach(c => { c.style.scale = s.toFixed(3); });
       };
+      // wide screens: the three prints keep their stagger, but the group (notes included) is centred in the room
+      // between the nav and the hint, and shrinks as one when the window is too short for it
+      const spread = () => {
+        const nav = parseFloat(getComputedStyle(html).getPropertyValue('--navh')) || 60;
+        const top = nav + 14, room = innerHeight - 54 - top, tilt = 12;   // tilt: what a few degrees of rotation adds
+        const box = visible.map(c => {
+          const h = c.offsetHeight, n = c.querySelector('.note--take'), cy = c.offsetTop + h / 2;
+          return { c, h, cy, e0: Math.min(-h / 2, n.offsetTop - h / 2) - tilt, e1: Math.max(h / 2, n.offsetTop + n.offsetHeight - h / 2) + tilt };
+        });
+        // a short window first flattens the stagger (down to a third of it), and only then shrinks the prints
+        const m = box.reduce((a, b) => a + b.cy, 0) / box.length;
+        const span = k => { box.forEach(b => { b.y = m + (b.cy - m) * k; }); return [Math.min(...box.map(b => b.y + b.e0)), Math.max(...box.map(b => b.y + b.e1))]; };
+        let lo = .33, hi = 1;
+        if (span(1)[1] - span(1)[0] <= room) lo = 1;
+        else for (let i = 0; i < 10; i++) { const k = (lo + hi) / 2, [a, z] = span(k); if (z - a <= room) lo = k; else hi = k; }
+        const [u0, u1] = span(lo);
+        const s = Math.min(1, room / (u1 - u0)), base = top + (room - s * (u1 - u0)) / 2 - s * u0;
+        box.forEach(b => { b.c.style.top = (base + s * b.y - b.h / 2).toFixed(1) + 'px'; if (s < 1) b.c.style.scale = s.toFixed(3); });
+      };
       fit(); ScrollTrigger.addEventListener('refreshInit', fit);
-      const tl = gsap.timeline({ scrollTrigger: { trigger: pin, start: 'top top', end: '+=' + (visible.length * 70) + '%', pin: true, scrub: .6, anticipatePin: 1, invalidateOnRefresh: true,
+      track.style.setProperty('--steps', visible.length);
+      const tl = gsap.timeline({ scrollTrigger: { trigger: track, start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true,
         onUpdate: st => visible.forEach((c, i) => c.querySelector('.note--take').classList.toggle('is-drawn', st.progress > (i + .8) / (visible.length + .3))) } });
       tl.to(title, { scale: .9, opacity: .32, duration: visible.length, ease: 'none' }, 0);
+      // phone: the title starts in the middle of the screen, then makes room at the top as the first print comes in
+      if (deck && matchMedia('(max-width: 760px)').matches)
+        tl.fromTo(title, { y: () => pin.clientHeight / 2 - (title.offsetTop + title.offsetHeight / 2) }, { y: 0, duration: .8, ease: 'power2.inOut', immediateRender: true }, 0);
       visible.forEach((c, i) => tl.from(c, deck
         ? { y: () => innerHeight, rotate: i % 2 ? 9 : -8, duration: 1, ease: 'power3.out' }
         : { yPercent: 150, rotate: (i % 2 ? 14 : -12), x: (i - 1) * 60, duration: 1, ease: 'power3.out' }, i));
       tl.to({}, { duration: .3 });
-      return () => { ScrollTrigger.removeEventListener('refreshInit', fit); visible.forEach(c => { c.style.scale = ''; }); pin.classList.remove('has-deal', 'is-deck'); };
+      return () => { ScrollTrigger.removeEventListener('refreshInit', fit); visible.forEach(c => { c.style.scale = ''; c.style.top = ''; }); pin.classList.remove('has-deal', 'is-deck'); track.before(pin); track.remove(); };
     };
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1101px)', () => deal(false));
@@ -625,7 +708,7 @@
   }
 
   /* ---------- made with: a tap plays the hover reaction on touch screens ---------- */
-  $$('.emo').forEach(e => e.addEventListener('pointerdown', ev => {
+  $$('.emo, .edits__note').forEach(e => e.addEventListener('pointerdown', ev => {
     if (ev.pointerType === 'mouse') return;
     e.classList.remove('is-poke'); void e.offsetWidth; e.classList.add('is-poke');
     clearTimeout(e._poke); e._poke = setTimeout(() => e.classList.remove('is-poke'), 2200);
@@ -656,8 +739,16 @@
     exit: () => { term.close(); return null; },
     'sudo rm -rf /': () => 'Nice try. This cut is locked. 😋'
   };
-  form.addEventListener('submit', e => {
-    e.preventDefault(); const raw = inp.value.trim(); inp.value = ''; if (!raw) return;
+  // phones have no backtick key: there the hint is a button, and the console offers commands to tap
+  const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
+  function openTerm() {
+    if (term.open) return;
+    if (menuOpen) closeMenu(false);
+    term.showModal();
+    if (!out.childElementCount) print(TOUCH ? 'Final Cut console. Tap a command below, or type one.' : 'Final Cut console. Type "help".', 'ok');
+    if (!TOUCH) inp.focus();
+  }
+  function run(raw) {
     print('$ ' + raw); const [c, a] = [raw.split(' ')[0], raw.split(' ').slice(1).join(' ')];
     let r;
     if (cmds[raw]) r = cmds[raw]();
@@ -665,11 +756,19 @@
     else if (c === 'stretch' && +a >= 62 && +a <= 125) { setStretch(+a); r = 'Stretched to ' + a; }
     else r = `command not found: ${c}. Try "help".`;
     if (r) print(r, 'ok');
-  });
+  }
+  form.addEventListener('submit', e => { e.preventDefault(); const raw = inp.value.trim(); inp.value = ''; if (raw) run(raw); });
+  $$('.term__chips [data-cmd]').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)));
+  $('.term__x').addEventListener('click', () => term.close());
+  $$('[data-console]').forEach(b => b.addEventListener('click', openTerm));
+  // the end credits (credits.js) take over the screen: the page holds still behind them
+  d.addEventListener('roll:open', () => { if (lenis) lenis.stop(); });
+  d.addEventListener('roll:close', () => { if (lenis) lenis.start(); });
+  d.addEventListener('roll:goto', e => goTo(e.detail));
   d.addEventListener('keydown', e => {
     if (e.key !== '`' || e.target.matches('input, textarea')) return;
     e.preventDefault();
-    if (term.open) term.close(); else { term.showModal(); if (!out.childElementCount) print('Final Cut console. Type "help".', 'ok'); inp.focus(); }
+    if (term.open) term.close(); else openTerm();
   });
   term.addEventListener('click', e => { if (e.target === term) term.close(); });
 
@@ -710,37 +809,39 @@
     e.preventDefault(); f[i < 0 ? 0 : n].focus();
   });
 
-  /* ---------- COLD OPEN: leader countdown, three hard cuts, the slit opens ---------- */
+  /* ---------- COLD OPEN, every load: hard cuts. ALWAYS, the first half of the mood pictures, ROLLING, the rest,
+     and the last picture tears open along the middle onto the site ---------- */
+  // add a picture here (a 1280 and a 2560 wide copy in img/mood/) and the cut makes room for it
+  // the last one is the picture that tears open onto the site: keep it last
+  const MOOD = ['knight-dark', 'starry', 'knight-bloom', 'hands', 'drive', 'stage'];
   function coldOpen(done) {
     const curtainOff = () => html.classList.remove('intro-pending');
     if (!html.classList.contains('intro-pending') || RM || !hasGSAP) { curtainOff(); return done(false); }
-    try { sessionStorage.setItem('fc3-intro', '1'); } catch (e) {}
+    const img = (n, cls) => `<img class="${cls}" src="img/mood/${n}.webp" srcset="img/mood/${n}.webp 1280w, img/mood/${n}@2x.webp 2560w" sizes="100vw" alt="" decoding="async">`;
+    const last = MOOD[MOOD.length - 1];
     const el = d.createElement('div'); el.className = 'intro'; el.setAttribute('aria-hidden', 'true');
-    el.innerHTML = '<div class="intro__panel intro__panel--t"></div><div class="intro__panel intro__panel--b"></div>'
-      + '<div class="intro__stage"><div class="intro__leader"><i class="intro__ring"></i><span class="intro__num">3</span></div>'
-      + '<p class="intro__word">Always</p><p class="intro__word intro__word--paper">Rolling</p>'
-      + '<p class="intro__word intro__word--slice"><span>Swastik</span><span>Swastik</span></p></div>'
+    // the two halves of the curtain each carry the last picture, so it splits instead of cutting to black
+    el.innerHTML = '<div class="intro__panel intro__panel--t">' + img(last, 'intro__half') + '</div><div class="intro__panel intro__panel--b">' + img(last, 'intro__half') + '</div>'
+      + '<div class="intro__stage"><p class="intro__word">Always</p><p class="intro__word intro__word--paper">Rolling</p>'
+      + MOOD.map(n => img(n, 'intro__shot')).join('') + '</div>'
       + '<div class="intro__ui mono"><button type="button" data-a="sound" tabindex="-1">Sound on</button><button type="button" data-a="skip" tabindex="-1">Skip intro</button></div>';
     d.body.append(el); curtainOff(); d.body.classList.add('is-locked'); if (lenis) lenis.stop();
     const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
-    const leader = q('.intro__leader'), num = q('.intro__num'), w = qa('.intro__word'), sl = qa('.intro__word--slice span');
+    const w = qa('.intro__word'), shots = qa('.intro__shot'), half = Math.ceil(shots.length / 2);
     const cut = () => tick(1500, .035, .07);
     let opened = false;
     const open = () => { if (opened) return; opened = true; cut(); done(true); };
-    const OPEN = 2.3;
+    // one beat per cut, never shorter than this: under three cuts a second, so it never strobes. The last picture holds a little longer
+    const BEAT = .36, START = .15, reel = [w[0], ...shots.slice(0, half), w[1], ...shots.slice(half)];
+    const OPEN = START + reel.length * BEAT + .1;
     const tl = gsap.timeline({ onComplete: () => { el.remove(); d.body.classList.remove('is-locked'); if (lenis) lenis.start(); } });
-    tl.fromTo(leader, { '--sw': '0deg' }, { '--sw': '360deg', duration: .5, ease: 'none' }, 0)
-      .add(() => { num.textContent = '2'; cut(); }, .5)
-      .fromTo(leader, { '--sw': '0deg' }, { '--sw': '360deg', duration: .5, ease: 'none', immediateRender: false }, .5)
-      .set(leader, { autoAlpha: 0 }, 1)
-      .set(w[0], { visibility: 'visible' }, 1).add(cut, 1)
-      .set(w[0], { visibility: 'hidden' }, 1.32).set(w[1], { visibility: 'visible' }, 1.32).add(cut, 1.32)
-      .set(w[1], { visibility: 'hidden' }, 1.64).set(w[2], { visibility: 'visible' }, 1.64).add(cut, 1.64)
-      .fromTo(sl[0], { xPercent: -8 }, { xPercent: 0, duration: .45, ease: 'expo.out' }, 1.64)
-      .fromTo(sl[1], { xPercent: 8 }, { xPercent: 0, duration: .45, ease: 'expo.out' }, 1.64)
-      .to(sl[0], { xPercent: 5, duration: .12, ease: 'power2.in' }, 2.12)
-      .to(sl[1], { xPercent: -5, duration: .12, ease: 'power2.in' }, 2.12)
-      .set(q('.intro__stage'), { autoAlpha: 0 }, 2.26).set(q('.intro__ui'), { autoAlpha: 0 }, 2.26)
+    reel.forEach((f, i) => {
+      const at = START + i * BEAT, isLast = i === reel.length - 1;
+      tl.set(f, { visibility: 'visible' }, at).add(cut, at);
+      if (!isLast) tl.set(f, { visibility: 'hidden' }, at + BEAT);
+      if (f.tagName === 'IMG') tl.fromTo(f, { scale: 1.07 }, { scale: 1, duration: BEAT + .2, ease: 'expo.out' }, at);
+    });
+    tl.set(q('.intro__stage'), { autoAlpha: 0 }, OPEN - .02).set(q('.intro__ui'), { autoAlpha: 0 }, OPEN - .02)
       .add(open, OPEN)
       .to(q('.intro__panel--t'), { yPercent: -100, duration: 1.1, ease: 'expo.inOut' }, OPEN)
       .to(q('.intro__panel--b'), { yPercent: 100, duration: 1.1, ease: 'expo.inOut' }, OPEN);
@@ -758,10 +859,16 @@
 
   /* ---------- boot ---------- */
   let booted = false;
-  function relayout() { layoutHero(); if (hasGSAP) ScrollTrigger.refresh(); onScrollFrame(); }
-  function boot() { if (booted) return; booted = true; layoutHero(); coldOpen(() => heroMotion()); takesMotion(); onScrollFrame(); if (hasGSAP) ScrollTrigger.refresh(); }
+  // the width the page was last laid out at (read after layout: a phone can report a wider one while the page loads)
+  let lastW = 0;
+  function relayout() { lastW = innerWidth; layoutHero(); if (hasGSAP) ScrollTrigger.refresh(); onScrollFrame(); }
+  function boot() { if (booted) return; booted = true; lastW = innerWidth; layoutHero(); coldOpen(() => heroMotion()); takesMotion(); onScrollFrame(); if (hasGSAP) ScrollTrigger.refresh(); }
   (d.fonts ? d.fonts.ready : Promise.resolve()).then(boot);
   setTimeout(boot, 2500);
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(relayout, 150); });
+  let rt;
+  addEventListener('resize', () => {
+    if (COARSE && innerWidth === lastW) return;
+    clearTimeout(rt); rt = setTimeout(relayout, 150);
+  });
   addEventListener('load', () => { if (booted) relayout(); });
 })();
